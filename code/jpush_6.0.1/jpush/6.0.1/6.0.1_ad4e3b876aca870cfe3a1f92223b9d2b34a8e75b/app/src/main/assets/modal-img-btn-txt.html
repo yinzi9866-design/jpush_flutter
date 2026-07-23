@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style type="text/css">
+     * {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.modal-container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background:rgba(0, 0, 0, .2);
+}
+
+.modal-container .card{
+    width: 260px;
+    position: relative;
+    visibility: visible;
+}
+
+.modal-img-wrap .top-close {
+    position: absolute;
+    right: 3px;
+    top: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background:rgba(0,0,0,.3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-img-wrap {
+    position: relative;
+    margin-bottom: -68px;
+
+}
+.card .top-img{
+    min-height: 164px;
+    max-height: 230px;
+    width: 100%;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+}
+
+.text-ellipse {
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: normal !important;
+    text-overflow: ellipsis;
+    word-wrap:break-word;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+}
+
+.modal-text-wrap {
+    padding: 68px 25px 20px;
+    border-radius: 4px;
+    text-align: center;
+    color: #000;
+    background: #fff;
+    font-size: 14px;
+    font-family:PingFangSC-Regular,PingFang SC;
+}
+/* .modal-text-wrap.bg-black {
+    background: #2B2B2B;
+    color: #fff;
+} */
+
+.modal-text-wrap .title {
+    font-size: 16px;
+    font-weight: 500;
+    margin-top: 14px;
+}
+.modal-text-wrap .content {
+    font-weight:400;
+    opacity: 0.7;
+    line-height:20px;
+    margin-top: 6px;
+    margin-bottom: 12px;
+    text-align: left;
+}
+.modal-text-wrap button {
+    width:150px;
+    height:36px;
+    border-radius:18px;
+    border:none;
+    outline: none;
+    font-weight: 500;
+}
+button.purple {
+    color: #fff;
+    background:rgba(53,52,90,1);
+}
+button.bg-1 {
+    background:linear-gradient(180deg,rgba(156,255,89,1) 0%,rgba(0,160,19,1) 100%);
+}
+button.bg-2 {
+    background:linear-gradient(180deg,rgba(171,71,189,1) 0%,rgba(98,1,234,1) 100%);
+}
+button.bg-3 {
+    background: linear-gradient(180deg,rgba(0,246,255,1) 0%,rgba(0,99,248,1) 100%);
+}
+
+    </style>
+</head>
+<body>
+    <div class="modal-container">
+        <div class="card">
+           <div class="modal-img-wrap">
+                <img src="images/1.png" alt="" class="top-img id-var" id="var-img">
+                <div class="top-close">
+                    <img src="images/close.png" alt="" width="14" onclick="handleClick('close')">
+                </div>
+           </div>
+            <div class="modal-text-wrap id-var" id="var-bg">
+                <h3 class="title text-ellipse id-var" id="var-title"></h3>
+                <p class="content text-ellipse id-var" id="var-content"></p>
+                <button id="var-btn" class="id-var" onclick="handleClick('btn')"></button>
+            </div>
+        </div>
+    </div>
+</body>
+<script type="text/javascript">
+var isAndroid;
+var isIos;
+var pageInfo = '';
+
+/** 判断平台 */
+function judgePlatform() {
+    const u = navigator.userAgent;
+    isAndroid = u.indexOf('Android') > -1 || u.indexOf('Adr') > -1; //android终端
+    isIos = !!u.match(/\(i[^;]+;( U;)? CPU.+Mac OS X/); //ios终端
+}
+
+/**点击事件 */
+function handleClick(type) {
+    if(type=='close'){
+        JPushWeb.inAppClick("{actionType: 0,param:'close'}");
+    }
+    else if(type === 'btn'){
+       JPushWeb.inAppClick("{actionType: 1,param:'jump'}");
+    }
+}
+
+/**获取页面信息 */
+function getInfo() {
+    if (isAndroid){
+        if(JPushWeb) {
+            pageInfo = JPushWeb.getTplData();
+        }
+    } else if(isIos) {
+        if (window.webkit && window.webkit.messageHandlers) {
+           pageInfo = window.webkit.messageHandlers.getInfo.postMessage(null);
+        }
+    } else {
+        let temp =
+        {
+            "in_title":"邀请新人下载抽大奖啦",//消息标题
+            "in_body_content":"拉新一起来招行，豪华大礼等你",//消息内容
+            "in_pic_path":"images/1.png",//模态框图片路径  7:全屏 8:small
+            "in_btn_text": "获取邀请码", //按钮文字
+            "in_extras" : {
+
+                //颜色
+                "ein_background_color": "#fff",//#FFFFFFFF 消息背景颜色，默认白色
+                "ein_title_color": "#000",//标题颜色，默认黑色
+                "ein_content_color": "#000",//内容颜色，默认黑色
+                "ein_btn_color": "#000",// 按钮字体颜色
+                "ein_btn_bg_color": 'linear-gradient(180deg,rgba(255,206,79,1) 0%,rgba(253,147,4,1) 100%)',
+                //字号
+                "ein_title_size": 14,//标题字体大小，单位pixels
+                "ein_content_size": 14,//内容字体大小，单位pixels
+                "ein_btn_size": 14, //按钮字体大小
+            },
+        };
+        pageInfo = JSON.stringify(temp);
+    }
+
+    //加载完成 0成功；1失败
+    if(isAndroid)
+        JPushWeb.onLoadCallback("{statusCode: 0, msg: 'success'}");
+    //parseInfo();
+}
+
+/** 解析页面数据 */
+function parseInfo() {
+    let infoObj = JSON.parse(pageInfo);
+
+    var cardDom = document.getElementsByClassName('card')[0];
+
+    var varDoms = document.getElementsByClassName('id-var');
+    for (let i=0; i<varDoms.length; i++) {
+        var curDom = varDoms[i];
+        var id = curDom.getAttribute('id');
+
+        if (id === 'var-img') {
+            infoObj.in_pic_path ? curDom.src = infoObj.in_pic_path : '';
+            /** 图片加载完成后在显示内容，避免闪动问题 */
+            curDom.onload = function() {
+                cardDom.style.visibility = 'visible';
+            }
+        } else if (id === 'var-title') {
+            curDom.innerText = infoObj.in_title || '';
+            if (infoObj.in_extras) {
+                curDom.style.fontSize = (infoObj.in_extras.ein_title_size || 14) + 'px';
+                curDom.style.color = infoObj.in_extras.ein_title_color || '#000';
+            }
+        } else if (id === 'var-content') {
+            curDom.innerText = infoObj.in_body_content || '';
+            if (infoObj.in_extras) {
+                curDom.style.fontSize = (infoObj.in_extras.ein_content_size || 14) + 'px';
+                curDom.style.color = infoObj.in_extras.ein_content_color || '#000';
+            }
+        } else if (id === 'var-btn') {
+            curDom.innerText = infoObj.in_btn_text || '';
+            if (infoObj.in_extras) {
+                curDom.style.fontSize = (infoObj.in_extras.ein_btn_size || 14) + 'px';
+                curDom.style.color = infoObj.in_extras.ein_btn_color || '#fff';
+                curDom.style.background = infoObj.in_extras.ein_btn_bg_color || '#fff';
+            }
+        } else if (id === 'var-bg') {
+            if (infoObj.in_extras) {
+                curDom.style.background = infoObj.in_extras.ein_background_color || '#fff';
+            }
+        }
+    }
+
+    //加载完成 0成功；1失败
+    if(isAndroid)
+        JPushWeb.onLoadCallback("{statusCode: 0, msg: 'success'}");
+}
+window.onload = function() {
+	JPushWeb.onLoadCallback("{statusCode: 0, msg: 'success'}");
+}
+
+</script>
+</html>

@@ -1,0 +1,328 @@
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>public banner</title>
+  <style>
+    * {
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+    .model-container {
+      position: relative;
+    }
+    .icon-img,.info-img,.app-name,.info-title,.info-content,.device-time{
+      position: absolute;
+    }
+    .app-name,.info-title,.info-content,.device-time{
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    /* .clg{
+      position: absolute;
+      top: 0;
+      left: 0;
+    } */
+  </style>
+</head>
+<body data-ext-version="3.1">
+<div class="model-container" onclick="handleClick()">
+  <!-- <p class="clg"></p> -->
+  <img class="icon-img" src="" alt="">
+  <img class="info-img" src="" alt="">
+  <p class="app-name"></p>
+  <p class="info-title"></p>
+  <p class="info-content"></p>
+  <p class="device-time"></p>
+</div>
+
+
+<script>
+
+  var isAndroid;
+  var isIos;
+  var oldData;
+  var newData;
+  var h5;
+  var style;
+
+  var MODEL = "";
+
+  var parseAll = (function(){
+    var i = 0;
+    return function(){
+      i++;
+
+      if(newData && oldData){
+
+        var emptyArr = ['in_app_name','in_app_icon','in_title','in_body_content','in_pic_path1'].filter(item=>!oldData[item])
+        if(emptyArr.length===5){
+          var str = '';
+          emptyArr.forEach(item=>str+= (item+' '))
+          loadError({statusCode: 1, msg: str + 'cannot be empty'})
+          return;
+        }
+
+        var direct = newData.device.orientation;
+        style = h5[direct].style;
+        if(Object.keys(style).length===0){style = h5['portrait'].style}
+        if(newData.device.nightMode){
+          for(var outkey in h5[direct].darkly){
+            for(var inkey in h5[direct].darkly[outkey]){
+              style[outkey][inkey] = h5[direct].darkly[outkey][inkey]
+            }
+          }
+        }
+        var content = h5.content;
+        var imgs = []
+        for(var nodeName in style){
+          var node = document.getElementsByClassName(nodeName)[0]
+          if(/^icon-img|info-img$/.test(nodeName)){ imgs.push(node) }
+          content[nodeName] = parseContent(nodeName)
+          for(var key in style[nodeName]){
+            node.style[key] = style[nodeName][key]
+          }
+        }
+        for(var nodeName in content){
+          var node = document.getElementsByClassName(nodeName)[0]
+          for(var key in content[nodeName]){
+            node[key] = content[nodeName][key]
+          }
+        }
+        if(imgs.length>0){
+          loadImg(imgs)
+        }else{
+          loadError({statusCode: 0, msg: 'load success', orientation: newData.device.orientation});
+        }
+      }else if(i==2){ // 执行两次代表已经获取完了
+        loadError({statusCode: 1, msg: 'load fail'})
+      }
+    }
+  })()
+
+  function loadImg(imgs){
+    var count = 0;
+    imgs.forEach(item=>{
+      item.onload = function(){
+        count++;
+        if(count===imgs.length){
+          loadError({statusCode: 0, msg: 'load success', orientation: newData.device.orientation});
+        }
+      }
+      item.onerror = function() {
+        loadError({statusCode: 2, msg: 'img load fail'})
+      };
+    })
+  }
+
+
+  /** 判断平台 */
+  function judgePlatform() {
+    const u = navigator.userAgent;
+    isAndroid = u.indexOf('Android') > -1 || u.indexOf('Adr') > -1; //android终端
+    isIos = !!u.match(/\(i[^;]+;( U;)? CPU.+Mac OS X/) || /iPhone/.test(u); //ios终端
+  }
+  /**获取页面信息 */
+  function getInfo() {
+    if (isAndroid) {
+      if(JPushWeb) {
+        var param1 = JPushWeb.getTplData();
+        var param2 = JPushWeb.getNotificationInfo();
+        if (param1 && param2) {
+          parseInfo(param1);
+          parseNotifyInfo(param2);
+        }
+      }
+    } else if(isIos) {
+      if (window.webkit && window.webkit.messageHandlers) {
+        window.webkit.messageHandlers.getTplData.postMessage(null);
+        window.webkit.messageHandlers.getNotificationInfo.postMessage(null);
+      }
+    }
+  }
+  function getRemNum(str){
+    return str.match(/[0-9\.]+/)[0];
+  }
+  function parseContent(nodeName){
+
+    // 本地专用
+    // switch(nodeName) {
+    //   case 'icon-img': return {'src': 'https://img.jiguang.cn/inapp/test/%E5%9B%BE%E7%89%87.png'}
+    //   case 'info-img': return {'src': 'https://img.jiguang.cn/inapp/test/%E5%9B%BE%E7%89%87.png'}
+    //   case 'app-name': return {'innerText': '第一行文本内容第一行文本内容第一行文本内容第一行文本内容第一行文本内容'}
+    //   case 'info-title': return {'innerText': '第一行文本内容第一行文本内容第一行文本内容第一行文本内容第一行文本内容'}
+    //   case 'info-content': return {'innerText': '第一行文本内容第一行文本内容第一行文本内容第一行文本内容第一行文本内容'}
+    //   case 'device-time': return {'innerText': '第一行文本内容第一行文本内容第一行文本内容第一行文本内容第一行文本内容'}
+    // }
+
+
+    switch(nodeName) {
+      case 'model-container':
+        // var clg = document.getElementsByClassName('clg')[0]
+        // clg.innerText = h5.model;
+
+        var width = newData.container[newData.device.orientation].w/newData.device.scaledDensity;
+        var height = newData.container[newData.device.orientation].h/newData.device.scaledDensity;
+        var h5Width = getRemNum(style['model-container'].width);
+        var h5Hight = getRemNum(style['model-container'].height);
+        if(isAndroid){
+          var h5Prop = h5Width/h5Hight;
+          var androidProp = width/height;
+          if(h5Prop>androidProp){ // width相同时，ad的height比较大，应该使用ad的width
+            height = width/h5Prop
+          }else{ // height相同时，ad的width比较大，应该使用ad的height
+            width = height*h5Prop
+          }
+        }
+
+        ;(function (win,doc){
+          var recalc = function (){
+            var docEL = doc.documentElement;
+            if (!docEL.clientHeight) return;
+            docEL.style.fontSize = width / h5Width + 'px';
+          }
+          recalc();
+          if (!doc.addEventListener) return;
+          win.addEventListener('resize', recalc, false);
+          doc.addEventListener('DOMContentLoaded', recalc, false);
+        })(window,document)
+
+        return {
+          'height': height+'px',
+          'width': width+'px'
+        }
+      case 'icon-img':
+        return {'src': oldData.in_app_icon }
+      case 'info-img':
+        // 如果机型的info-img为空则将相应的text拉长
+        if(oldData.in_pic_path1===''&&'fixText' in h5){
+          h5['fixText'].forEach(item=>style[item].width = getRemNum(style['model-container'].width)-getRemNum(style[item].left)*2 + 'rem')
+        }
+
+        return {'src': oldData.in_pic_path1}
+      case 'app-name': return {'innerText': /public/.test(h5.model)?oldData.in_app_name + getTime():oldData.in_app_name}
+      case 'info-title': return {'innerText': oldData.in_title}
+      case 'info-content': return {'innerText': oldData.in_body_content}
+      case 'device-time': return {'innerText': getTime()}
+    }
+  }
+  function getTime(){
+    var hour = new Date(newData.device.currentTime).getHours()
+    var min = new Date(newData.device.currentTime).getMinutes()
+    var lang = /zh/.test(newData.device.language)?'zh':'en';
+    var ct = h5.language;
+    var tip = hour<12?ct[lang].am:ct[lang].pm;
+    switch (h5.model) {
+      case 'public': return ' '+ ct[lang].just;
+      case 'iphone': return ct[lang].now;
+      case 'Mi_6x': case 'redMi_note4': return tip+hour+':'+min;
+      case 'vivo_S9': case 'vivo_X21A': return ' &#8226 ' + ct[lang].now + ' ';
+      default: return '';
+    }
+  }
+  function parseNotifyInfo(NotificationInfo){
+    newData = typeof NotificationInfo === 'string' ? JSON.parse(NotificationInfo) : {};
+    if(isAndroid){
+      h5 = typeof newData.h5_extras === 'string' ? JSON.parse(newData.h5_extras): {};
+    }else if(isIos){
+      h5 = newData.h5_extras
+    }
+    h5.content = {}
+    parseAll();
+  }
+  function parseInfo(TplData){
+    oldData = typeof TplData === 'string' ? JSON.parse(TplData) : {};
+    parseAll();
+  }
+  /**
+   * 模版资源加载失败回调
+   * @param {statusCode: 0(成功)/1（失败）, msg: ''}
+   */
+  function loadError(params) {
+    if (isAndroid) {
+      if (JPushWeb) {
+        JPushWeb.onLoadCallback(JSON.stringify(params))
+      }
+    } else if (isIos) {
+      if (window.webkit && window.webkit.messageHandlers) {
+        window.webkit.messageHandlers.onLoadCallback.postMessage(params);
+      }
+    }
+  }
+  /**
+   * 窗口点击
+   * @param {*} actionType  0关闭 1跳转 2既要关闭也要跳转
+   * @param {*} actionKey   跳转参数
+   */
+  function clickAction(actionType, actionKey) {
+    const params = {
+      actionType: actionType,
+      param: actionKey
+    }
+    if (isAndroid) {
+      if (JPushWeb) {
+        JPushWeb.inAppClick(JSON.stringify(params))
+      }
+    } else if (isIos) {
+      if (window.webkit && window.webkit.messageHandlers) {
+        window.webkit.messageHandlers.inAppClick.postMessage(params);
+      }
+    }
+  }
+  function handleClick(){
+    clickAction(2, oldData.in_action_key)
+  }
+
+  function localTest(data, direct, isDarkly){
+    ;(function (win,doc){
+      var recalc = function (){
+        var docEL = doc.documentElement;
+        if (!docEL.clientHeight) return;
+        docEL.style.fontSize = 100 + 'px';
+      }
+      recalc();
+      if (!doc.addEventListener) return;
+      win.addEventListener('resize', recalc, false);
+      doc.addEventListener('DOMContentLoaded', recalc, false);
+    })(window,document)
+
+
+    h5 = JSON.parse(data);
+    h5.content = {}
+
+    style = h5[direct].style;
+    if(isDarkly){
+      for(var outkey in h5[direct].darkly){
+        for(var inkey in h5[direct].darkly[outkey]){
+          style[outkey][inkey] = h5[direct].darkly[outkey][inkey]
+        }
+      }
+    }
+    var content = h5.content;
+
+
+    for(var nodeName in style){
+      var node = document.getElementsByClassName(nodeName)[0]
+      content[nodeName] = parseContent(nodeName)
+      for(var key in style[nodeName]){
+        node.style[key] = style[nodeName][key]
+      }
+    }
+    for(var nodeName in content){
+      var node = document.getElementsByClassName(nodeName)[0]
+      for(var key in content[nodeName]){
+        node[key] = content[nodeName][key]
+      }
+    }
+  }
+
+  window.onload = function(){
+    judgePlatform()
+    getInfo()
+
+    // localTest(MODEL, 'portrait', false); // ====本地专用 (数据, 横竖屏, 是否黑夜模式)
+    // JPushWeb.showToast(JSON.stringify());
+  }
+</script></body></html>

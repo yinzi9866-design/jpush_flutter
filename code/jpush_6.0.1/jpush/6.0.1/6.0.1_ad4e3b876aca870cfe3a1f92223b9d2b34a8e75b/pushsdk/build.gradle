@@ -1,0 +1,130 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'cn.jpush.android'
+    buildFeatures.buildConfig = true
+    compileSdk  jcompileSdkVersion
+    defaultConfig {
+        minSdk  jminSdkVersion
+        targetSdkVersion  jtargetSdkVersion
+        versionCode jpushsdkvcode
+        versionName jpushsdkvname
+
+        buildConfigField("int", "VERSION_CODE", jpushsdkvcode+"")
+        buildConfigField("String", "VERSION_NAME", "\""+jpushsdkvname+"\"")
+
+        buildConfigField("String", "BUILD_TYPE_NAME", "\"\"")
+        buildConfigField("String", "GIT_COMMIT_HASH", "\""+gitCommitHash+"\"")
+        buildConfigField("int", "Build_ID", Build_ID)
+        buildConfigField("int", "DEFAULT_NOTIFICATION_NUM", "5")
+        buildConfigField("boolean", "INTERNAL_USE", "true")
+        buildConfigField("String", "SDK_NAME", "\"\"")
+
+        buildConfigField("boolean", "IS_FOR_GOOGLE_PLAY_USE", "false")
+
+
+        buildConfigField("boolean", "IS_FOR_SSP_DEMO", "false")
+
+        buildConfigField("String", "DIY_NAME", "\"\"")
+        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            buildConfigField("String", "BUILD_TYPE_NAME", "\"re\"")
+            buildConfigField("boolean", "INTERNAL_USE", "false")
+            proguardFiles "proguard/proguard.cfg.default"
+        }
+        debug{
+            buildConfigField("String", "BUILD_TYPE_NAME", "\"de\"")
+            buildConfigField("boolean", "INTERNAL_USE", "true")
+            minifyEnabled false
+            proguardFiles "proguard/proguard.cfg.default"
+        }
+        release_dev.initWith(buildTypes.release)
+
+        ssp_demo.initWith(buildTypes.release)
+        ssp_demo{
+            buildConfigField("String", "BUILD_TYPE_NAME", "\"ss\"")
+            buildConfigField("boolean", "IS_FOR_SSP_DEMO", "true")
+        }
+
+        google_play.initWith(buildTypes.release)
+        google_play{
+            buildConfigField("String", "BUILD_TYPE_NAME", "\"go\"")
+            buildConfigField("boolean", "IS_FOR_GOOGLE_PLAY_USE", "true")
+        }
+
+        dy{
+            buildConfigField("String", "BUILD_TYPE_NAME", "\"dy\"")
+            buildConfigField("String", "DIY_NAME", "\"-P\"")
+            buildConfigField("boolean", "INTERNAL_USE", "false")
+        }
+        dy_debug{
+            buildConfigField("String", "BUILD_TYPE_NAME", "\"dyd\"")
+            buildConfigField("String", "DIY_NAME", "\"-P\"")
+        }
+    }
+
+}
+
+task obfuscateAction(){
+    doLast{
+        def releaseJarDir = getJarDir("$project.buildDir", "release")
+        def debugJarDir = getJarDir("$project.buildDir", "debug")
+        def ssp_demoJarDir = getJarDir("$project.buildDir", "ssp_demo")
+        def google_playJarDir = getJarDir("$project.buildDir", "google_play")
+        //拷贝包到三方工程中
+        copyJarFile(releaseJarDir, locallibs, "jiguang-jpush.jar")
+        copyJarFile(releaseJarDir,distdir,jpushsdkname+"-"+jpushsdkvname+".jar")
+        copyJarFile(google_playJarDir,distdir,jpushsdkname+"-"+jpushsdkvname+"-google_play.jar")
+        copyJarFile(debugJarDir,distdir,jpushsdkname + "-" + jpushsdkvname + "-debug-b" + jpushrealBuildId + ".jar")
+        copyJarFile(ssp_demoJarDir,distdir,jpushsdkname + "-" + jpushsdkvname + "-ssp_demo.jar")
+
+    }
+}
+
+
+
+if(localdebug.equals("false")){
+    assemble.finalizedBy obfuscateAction
+    setJarTask('dy')
+    setJarTask('dy_debug')
+}
+
+private void setJarTask(String feature) {
+    File jarFile = new File(getClassesDir("$project.buildDir", feature))
+    String taskName = "make" + feature + "JarTask";
+    String dexName = distdir
+    def toName = jpushsdkname + "-" + jpushsdkvname + "-" + feature + "-b" + jpushrealBuildId
+    task(taskName, type: Jar) {
+        setArchiveBaseName(toName)
+        setDestinationDirectory(new File(dexName))
+        from(jarFile.getAbsolutePath())
+        //去掉不需要打包的目录和文件
+        exclude('cn/jpush/android/api/','cn/jpush/android/ups/','cn/jpush/android/service/','cn/jpush/android/local/','cn/jpush/android/BuildConfig.class/','cn/jpush/android/data/','cn/jpush/android/ui/PushActivity.class','cn/jpush/android/ui/PopWinActivity.class','cn/jpush/android/ui/FullScreenView.class')
+    }
+    assemble.finalizedBy taskName
+
+}
+
+
+dependencies {
+    debugApi files('../locallibs/jiguang-jpush-local-debug.jar')
+    dyApi files('../locallibs/jiguang-jpush-local-debug.jar')
+    dy_debugApi files('../locallibs/jiguang-jpush-local-debug.jar')
+    ssp_demoApi files('../locallibs/jiguang-jpush-local-debug.jar')
+    google_playApi files('../locallibs/jiguang-jpush-local-google_play.jar')
+    releaseApi files('../locallibs/jiguang-jpush-local-release.jar')
+    release_devApi files('../locallibs/jiguang-jpush-local-debug.jar')
+    implementation fileTree(include: ['*.jar'], dir: jcorelibs)
+    implementation files('../asuslibs/asus.jar')
+//    compileOnly 'com.android.support:support-v4:28.0.0'
+
+}
+

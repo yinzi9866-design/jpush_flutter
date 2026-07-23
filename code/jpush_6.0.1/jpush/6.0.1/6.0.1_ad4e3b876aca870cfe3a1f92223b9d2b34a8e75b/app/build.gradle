@@ -1,0 +1,381 @@
+//apply plugin: 'com.android.application'
+//
+//apply plugin: 'com.google.gms.google-services'
+//apply plugin: 'com.huawei.agconnect'
+plugins {
+    alias(libs.plugins.android.application)
+    id 'com.google.gms.google-services'
+    id 'com.huawei.agconnect'
+}
+
+android {
+    namespace 'cn.jpush.example'
+    compileSdk jcompileSdkVersion
+    buildFeatures.buildConfig = true
+    defaultConfig {
+        minSdk jminSdkVersion
+        targetSdk jtargetSdkVersion
+        versionCode jversionCode
+        versionName jversionName
+        flavorDimensions "versionCode"
+        buildConfigField("boolean", "IS_DEV_TEST", "false")//Dev调试环境
+        buildConfigField("boolean", "IS_QA", "false")
+        buildConfigField("boolean", "IS_DEBUG_FCM", "false")//国内调试fcm 推送需要设置为true
+    }
+    signingConfigs {
+        release {
+            storeFile file("release.keystore")
+            storePassword "123456"
+            keyAlias "android.keystore"
+            keyPassword "123456"
+        }
+        debug {
+            keyAlias 'etworld'
+            keyPassword '123456'
+            storeFile file('etworl_signature.jks')
+            storePassword '123456'
+        }
+        thirdKey{
+            keyAlias 'thirdkey'
+            keyPassword '123456'
+            storeFile file('thirdkey')
+            storePassword '123456'
+        }
+        allpublic {
+            keyAlias '123456'
+            keyPassword '123456'
+            storeFile file('allpublictest.jks')
+            storePassword '123456'
+        }
+    }
+    //每新增一个配置：以 包名的形式在productFlavors  +  源码src/  下新建包名放入华为和fcm配置(没有时，可用任意配置文件代替，但需要修改成当前包名)
+    // 如：qa_XXXX_aaa_bbb --qa环境使用
+    //     XXX_AAA_DDD---线上环境使用
+
+    //切换操作：选择IDE右侧 Build Variants / 右侧没有,则在顶部 Build 中 选择 Select Build Variant,
+    // 再选择 android-push-v5.app模块 在Active Build Variant中切换对应包名的 XXXXDebug 即可.
+    //不要选择release,因为pushsdk fcm 等模块中配置了dy等等配置，但是没有release
+    //这样在需要切换配置时，避免修改过多/或者不知道怎么配置/遗漏配置 的情况。
+    productFlavors {
+        //线上环境 vip，支持：oppo+极光
+        // jpush_secret= c3779b862c1e3a17b41ac179
+        cn_kkvideos {
+            applicationId "cn.kkvideos"
+            signingConfig signingConfigs.release
+            manifestPlaceholders = [
+                    JPUSH_PKGNAME : applicationId,
+                    JPUSH_APPKEY  : "8f02a4fa717a6235734d92de",
+                    JPUSH_CHANNEL : "developer-default",
+                    OPPO_APPKEY   : "OP-7am9EkdBIesCog84sws8Sgo0K",
+                    OPPO_APPID    : "OP-3653918",
+                    OPPO_APPSECRET: "OP-Eb8EcFFB1cB05Cc8A0262fe3ABC13EE0",
+                    MEIZU_APPKEY  : "",
+                    MEIZU_APPID   : "",
+                    XIAOMI_APPID  : "",
+                    XIAOMI_APPKEY : "",
+                    VIVO_APPKEY   : "",
+                    VIVO_APPID    : "",
+                    HONOR_APPID   : "",
+                    NIO_APPID   : ""
+            ]
+        }
+        //线上环境，支持：vivo+极光
+        // jpush_secret= e3ac54502e7310f7dea82b8a
+        // vivo_appsecret: 6662a8ec-a175-4340-880a-b4a9eebde030
+        com_mty_android_kks {
+            applicationId "com.mty.android.kks"
+            signingConfig signingConfigs.release
+            manifestPlaceholders = [
+                    JPUSH_PKGNAME : applicationId,
+                    JPUSH_APPKEY  : "d88ddc1a404040dcfc943827",
+                    JPUSH_CHANNEL : "developer-default",
+                    OPPO_APPKEY   : "",
+                    OPPO_APPID    : "",
+                    OPPO_APPSECRET: "",
+                    MEIZU_APPKEY  : "",
+                    MEIZU_APPID   : "",
+                    XIAOMI_APPID  : "",
+                    XIAOMI_APPKEY : "",
+                    VIVO_APPKEY   : "095d6f44-bb80-4840-9f58-f045aa50dae0",
+                    VIVO_APPID    : "15747",
+                    HONOR_APPID   : "",
+                    NIO_APPID   : ""
+            ]
+        }
+        //线上环境,支持：魅族+极光
+        // jpush_secret= 3cc31fe40d591568e0c5c51a
+        com_jiguang_flypushOne {
+            applicationId "com.jiguang.flypushOne"
+            signingConfig signingConfigs.release
+            manifestPlaceholders = [
+                    JPUSH_PKGNAME : applicationId,
+                    JPUSH_APPKEY  : "8f7b33015b0153333d97db98",
+                    JPUSH_CHANNEL : "developer-default",
+                    OPPO_APPKEY   : "",
+                    OPPO_APPID    : "",
+                    OPPO_APPSECRET: "",
+                    MEIZU_APPKEY  : "MZ-a3e0604bd0eb42df841b99153dbce797",
+                    MEIZU_APPID   : "MZ-143266",
+                    XIAOMI_APPID  : "",
+                    XIAOMI_APPKEY : "",
+                    VIVO_APPKEY   : "",
+                    VIVO_APPID    : "",
+                    HONOR_APPID   : "",
+                    NIO_APPID   : ""
+            ]
+        }
+        //线上环境,支持：小米、魅族、fcm、华为
+        // jpush_secret= df1167f700f0bf3d449be7ad
+        com_enterprise_jpushdemo {
+            applicationId "com.enterprise.jpushdemo"
+            //注意：有些一加，vivo, 小米 是支持fcm的,因此不需要调试fcm，最好把IS_DEBUG_FCM 修改为false
+            buildConfigField("boolean", "IS_DEBUG_FCM", "true")
+            signingConfig signingConfigs.release
+            manifestPlaceholders = [
+                    JPUSH_PKGNAME : applicationId,
+                    JPUSH_APPKEY  : "0e61f6029655510c1350a80e",
+                    JPUSH_CHANNEL : "developer-default",
+                    MEIZU_APPKEY  : "MZ-3bc771b4624d43c2a0e2a25ce605e7c1",
+                    MEIZU_APPID   : "MZ-145227",
+                    XIAOMI_APPID  : "2882303761520233753",
+                    XIAOMI_APPKEY : "5832023392753",
+                    OPPO_APPKEY   : "",
+                    OPPO_APPID    : "",
+                    OPPO_APPSECRET: "",
+                    VIVO_APPKEY   : "",
+                    VIVO_APPID    : "",
+                    HONOR_APPID   : "220320187",
+                    NIO_APPID   : "1100687"
+            ]
+        }
+        //线上环境 VIP。 支持：华为 小米 魅族 fcm 极光 vivo(由于只限于调试模式，因此现在只配置了一台vivo设备，meid: a00000d314679e)
+        // jpush_secret= ecf3b3327000abce4764f86e
+        // vivo_appsecret: d5926ff4-dbb3-46c0-ba69-5afa00a7a5dd
+        js_com_enterprise_jpushdemo {
+            signingConfig signingConfigs.release
+            applicationId "com.enterprise.jpushdemo"
+            //注意：有些一加，vivo, 小米 是支持fcm的,因此不需要调试fcm，最好把IS_DEBUG_FCM 修改为false
+            buildConfigField("boolean", "IS_DEBUG_FCM", "true")
+            manifestPlaceholders = [
+                    JPUSH_PKGNAME : applicationId,
+                    JPUSH_APPKEY  : "b266cd5c8544ba09b23733e3",
+                    JPUSH_CHANNEL : "developer-default",
+                    MEIZU_APPKEY  : "MZ-3bc771b4624d43c2a0e2a25ce605e7c1",
+                    MEIZU_APPID   : "MZ-145227",
+                    XIAOMI_APPID  : "MI-2882303761520233753",
+                    XIAOMI_APPKEY : "MI-5832023392753",
+                    OPPO_APPKEY   : "OP-de47acb7b1914909bd48d9b92ea6cc8f",
+                    OPPO_APPID    : "OP-30679073",
+                    OPPO_APPSECRET: "OP-51979c2c14994556902c63ff3b0d7620",
+                    VIVO_APPKEY   : "711f64a91b14bc5962381995ded1709a",
+                    VIVO_APPID    : "105522482",
+                    HONOR_APPID   : "220320187",
+                    NIO_APPID   : "1100687"
+            ]
+        }
+
+        // QA环使用,支持：小米、魅族、fcm、华为
+        // jpush_secret= c9006c9658d3568d682996b4
+        qa_com_enterprise_jpushdemo {
+            signingConfig signingConfigs.release
+            applicationId "com.enterprise.jpushdemo"
+            buildConfigField("boolean", "IS_QA", "true")
+            //注意：有些一加，vivo, 小米 是支持fcm的,因此不需要调试fcm，最好把IS_DEBUG_FCM 修改为false
+            buildConfigField("boolean", "IS_DEBUG_FCM", "true")
+            manifestPlaceholders = [
+                    JPUSH_PKGNAME : applicationId,
+                    JPUSH_APPKEY  : "c49e6439147c7829166c38c4",
+                    JPUSH_CHANNEL : "developer-default",
+                    MEIZU_APPKEY  : "MZ-3bc771b4624d43c2a0e2a25ce605e7c1",
+                    MEIZU_APPID   : "MZ-145227",
+                    XIAOMI_APPID  : "MI-2882303761520101761",
+                    XIAOMI_APPKEY : "MI-5902010197761",
+                    OPPO_APPKEY   : "",
+                    OPPO_APPID    : "",
+                    OPPO_APPSECRET: "",
+                    VIVO_APPKEY   : "711f64a91b14bc5962381995ded1709a",
+                    VIVO_APPID    : "105522482",
+                    HONOR_APPID   : "",
+                    NIO_APPID   : ""
+            ]
+        }
+        qa_com_ccTest_wang {
+            signingConfig signingConfigs.release
+            applicationId "com.ccTest.wang"
+            buildConfigField("boolean", "IS_QA", "true")
+            //注意：有些一加，vivo, 小米 是支持fcm的,因此不需要调试fcm，最好把IS_DEBUG_FCM 修改为false
+            buildConfigField("boolean", "IS_DEBUG_FCM", "true")
+            manifestPlaceholders = [
+                    JPUSH_PKGNAME : applicationId,
+                    JPUSH_APPKEY  : "38915f1af6114ebf49367c00",
+                    JPUSH_CHANNEL : "developer-default",
+                    MEIZU_APPKEY  : "MZ-3bc771b4624d43c2a0e2a25ce605e7c1",
+                    MEIZU_APPID   : "MZ-145227",
+                    XIAOMI_APPID  : "MI-2882303761520101761",
+                    XIAOMI_APPKEY : "MI-5902010197761",
+                    OPPO_APPKEY   : "",
+                    OPPO_APPID    : "",
+                    OPPO_APPSECRET: "",
+                    VIVO_APPKEY   : "",
+                    VIVO_APPID    : "",
+                    HONOR_APPID   : "",
+                    NIO_APPID   : ""
+            ]
+        }
+        qa_com_ccTt {
+            signingConfig signingConfigs.release
+            applicationId "com.ccTt"
+            buildConfigField("boolean", "IS_QA", "true")
+            //注意：有些一加，vivo, 小米 是支持fcm的,因此不需要调试fcm，最好把IS_DEBUG_FCM 修改为false
+            buildConfigField("boolean", "IS_DEBUG_FCM", "true")
+            manifestPlaceholders = [
+                    JPUSH_PKGNAME : applicationId,
+                    JPUSH_APPKEY  : "aa2300eacafca491cd28dd79",
+                    JPUSH_CHANNEL : "developer-default",
+                    MEIZU_APPKEY  : "MZ-3bc771b4624d43c2a0e2a25ce605e7c1",
+                    MEIZU_APPID   : "MZ-145227",
+                    XIAOMI_APPID  : "MI-2882303761520101761",
+                    XIAOMI_APPKEY : "MI-5902010197761",
+                    OPPO_APPKEY   : "",
+                    OPPO_APPID    : "",
+                    OPPO_APPSECRET: "",
+                    VIVO_APPKEY   : "",
+                    VIVO_APPID    : "",
+                    HONOR_APPID   : "",
+                    NIO_APPID   : ""
+            ]
+        }
+
+        //开发测试环境测试appKey
+        dev_cn_kkvideos {
+            signingConfig signingConfigs.release
+            applicationId "com.enterprise.jpushdemo"
+            buildConfigField("boolean", "IS_DEV_TEST", "true")
+            manifestPlaceholders = [
+                    JPUSH_PKGNAME : applicationId,
+                    JPUSH_APPKEY  : "2c84e4ff029a69656c51f669",
+                    JPUSH_CHANNEL : "developer-default",
+                    MEIZU_APPKEY  : "",
+                    MEIZU_APPID   : "",
+                    XIAOMI_APPID  : "",
+                    XIAOMI_APPKEY : "",
+                    OPPO_APPKEY   : "",
+                    OPPO_APPID    : "",
+                    OPPO_APPSECRET: "",
+                    VIVO_APPKEY   : "",
+                    VIVO_APPID    : "",
+                    HONOR_APPID   : "220510868",
+                    NIO_APPID   : "1100687"
+            ]
+        }
+        //线上环境 appKey ，支持 FCM
+        // jpush_secret= 329fcc342cc538edd214962d
+        cn_jiguang_junion_jpushtestdemo {
+            signingConfig signingConfigs.release
+            applicationId "cn.jiguang.junion.jpushtestdemo"
+            buildConfigField("boolean", "IS_DEBUG_FCM", "true")
+            manifestPlaceholders = [
+                    JPUSH_PKGNAME : applicationId,
+                    JPUSH_APPKEY  : "89bf63bb0f6d2571d903dd63",
+                    JPUSH_CHANNEL : "developer-default",
+                    MEIZU_APPKEY  : "",
+                    MEIZU_APPID   : "",
+                    XIAOMI_APPID  : "",
+                    XIAOMI_APPKEY : "",
+                    OPPO_APPKEY   : "",
+                    OPPO_APPID    : "",
+                    OPPO_APPSECRET: "",
+                    VIVO_APPKEY   : "",
+                    VIVO_APPID    : "",
+                    HONOR_APPID   : "",
+                    NIO_APPID   : ""
+            ]
+        }
+        //线上环境 appKey ，支持 华为 没有限制推送消息
+        // jpush_secret= 202deffcc1a7f619d50234c2
+        cn_allpublic_test {
+            signingConfig signingConfigs.allpublic
+            applicationId "cn.allpublic.test"
+            manifestPlaceholders = [
+                    JPUSH_PKGNAME : applicationId,
+                    JPUSH_APPKEY  : "bf7655bd481672c62b64a4dc",
+                    JPUSH_CHANNEL : "developer-default",
+                    MEIZU_APPKEY  : "",
+                    MEIZU_APPID   : "",
+                    XIAOMI_APPID  : "",
+                    XIAOMI_APPKEY : "",
+                    OPPO_APPKEY   : "",
+                    OPPO_APPID    : "",
+                    OPPO_APPSECRET: "",
+                    VIVO_APPKEY   : "",
+                    VIVO_APPID    : "",
+                    HONOR_APPID   : "",
+                    NIO_APPID   : ""
+            ]
+        }
+        cn_allpublic {
+            signingConfig signingConfigs.allpublic
+            applicationId "cn.allpublic"
+            manifestPlaceholders = [
+                    JPUSH_PKGNAME : applicationId,
+                    JPUSH_APPKEY  : "01b4b799d8d9aecd7aaee3d9",
+                    JPUSH_CHANNEL : "developer-default",
+                    MEIZU_APPKEY  : "",
+                    MEIZU_APPID   : "",
+                    XIAOMI_APPID  : "",
+                    XIAOMI_APPKEY : "",
+                    OPPO_APPKEY   : "",
+                    OPPO_APPID    : "",
+                    OPPO_APPSECRET: "",
+                    VIVO_APPKEY   : "",
+                    VIVO_APPID    : "",
+                    HONOR_APPID   : "",
+                    NIO_APPID   : ""
+            ]
+        }
+
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig null
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+
+        debug {
+            signingConfig null
+            minifyEnabled false
+        }
+    }
+    lintOptions {
+        abortOnError false
+    }
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ['libs']
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar','*.aar'], dir: 'libs')
+    implementation fileTree(include: ['*.jar'], dir: jcorelibs)
+    implementation project(':pushsdk')
+    implementation project(':push-support')
+    implementation 'androidx.appcompat:appcompat:1.2.0'
+    implementation project(':third_push_dy')
+    implementation project(':third-push-fcm')
+    implementation project(':third-push-honor')
+    implementation project(':third-push-huawei')
+    implementation project(':third-push-xiaomi')
+    implementation project(':third-push-meizu')
+    implementation project(':third-push-oppo')
+    implementation project(':third-push-vivo')
+    implementation project(':third-push-nio')
+}

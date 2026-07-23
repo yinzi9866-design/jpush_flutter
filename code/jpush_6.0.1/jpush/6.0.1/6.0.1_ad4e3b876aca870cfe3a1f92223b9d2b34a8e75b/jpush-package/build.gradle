@@ -1,0 +1,581 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'cn.jpush.android.scenarios.service_jpush'
+    buildFeatures.buildConfig = true
+    compileSdk jcompileSdkVersion
+    defaultConfig {
+        minSdk jminSdkVersion
+        targetSdkVersion jtargetSdkVersion
+        versionCode jversionCode
+        versionName jversionName
+
+        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+        jscenarios {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro', 'proguard-jscenarios-rules.pro'
+        }
+        jscenarios_debug {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro', 'proguard-jscenarios-rules.pro'
+        }
+        jscenarios_google_play {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro', 'proguard-jscenarios-rules.pro'
+        }
+        google_play {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+
+        dy {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-dy-rules.pro'
+        }
+        dy_debug {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-dy-rules.pro'
+        }
+        ssp_demo {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    task obfuscateAction() {
+        doLast {
+            ant.zip(destfile: distdir + "/jpush-obfuscate.zip") {
+                fileset(dir: "$project.buildDir" + "/outputs/mapping") {
+
+                }
+            }
+            copyJarFile(getJarDir("$project.buildDir", "dy"), dyProjectDir + "/libs", jpushsdkname + "-" + jpushsdkvname + "-dy-b" + jpushrealBuildId + ".jar")
+            copyJarFile(getJarDir("$project.buildDir", "dy_debug"), dyProjectDir + "/libs", jpushsdkname + "-" + jpushsdkvname + "-dy_debug-b" + jpushrealBuildId + ".jar")
+
+
+            //拷贝集成指南
+            copyJarFileInclude(jpushsdkdir + "/proguard", jpushresdir, "README.txt", "README.txt")
+            //拷贝example工程
+            resetExample()
+            dealZip("release")
+            zipThirdPushSDK(jpushsdkname + "-" + jpushsdkvname + "-add-third-push-sdk.zip")
+            //打debug包
+            dealZip("debug")
+            //打debug包
+            dealZip("jscenarios")
+            //打debug包
+            dealZip("jscenarios_debug")
+            //打google-play包
+            resetExample("google_play")
+            dealZip("google_play")
+            dealZip("jscenarios_google_play")
+
+            //打ssp_demo包
+            resetExample()
+            dealZip("ssp_demo")
+
+            println "$project.name: After assemble, jar libs are copied to local repository from " + path
+        }
+    }
+}
+
+private void resetExample(String feature) {
+    delete(jpushresdir + "/example")
+    copyFile(jpushexampledir, jpushresdir + "/example")
+    delete(jpushresdir + "/example/demo/build")
+    delete(jpushresdir + "/example/demo/main/AndroidManifest.xml")
+    //替换example工程中的libs
+    copyFile(jpushresdir + "/libs", jpushresdir + "/example/demo/libs")
+
+    if ("google_play".equals(feature)) {
+        //拷贝manifest文件
+        copyJarFileInclude(jpushsdkdir + "/proguard", jpushresdir + "/example/demo/src/main", "AndroidManifest_Example_for_googleplay.xml", "AndroidManifest.xml")
+        //
+        copyJarFileInclude(jpushsdkdir + "/proguard", jpushresdir, "AndroidManifest_Example_for_googleplay.xml", "AndroidManifest.xml")
+    } else {
+        //拷贝manifest文件
+        copyJarFileInclude(jpushsdkdir + "/proguard", jpushresdir + "/example/demo/src/main", "AndroidManifest_Example.xml", "AndroidManifest.xml")
+        //
+        copyJarFileInclude(jpushsdkdir + "/proguard", jpushresdir, "AndroidManifest_Example.xml", "AndroidManifest.xml")
+    }
+    //拷贝gradle文件
+    copyJarFileInclude(jpushsdkdir + "/proguard", jpushresdir + "/example", "build-example.gradle", "build.gradle")
+    copyJarFileInclude(jpushsdkdir + "/proguard", jpushresdir + "/example/demo", "build-demo.gradle", "build.gradle")
+
+
+}
+
+private void dealZip(String feature) {
+
+    def srcFile = getJarDir("$project.buildDir", feature);
+    def jarName = "";
+    def zipname = "";
+    if (feature.contains("debug")) {
+        jarName = jpushsdkname + "-" + jpushsdkvname + "-" + feature + "-b" + jpushrealBuildId + ".jar"
+        zipname = jpushsdkname + "-" + jpushsdkvname + "-" + feature + "-b" + jpushrealBuildId + ".zip"
+    } else if (feature.equals("release")) {
+        jarName = jpushsdkname + "-" + jpushsdkvname + ".jar";
+        zipname = jpushsdkname + "-" + jpushsdkvname + "-release.zip";
+    } else {
+        jarName = jpushsdkname + "-" + jpushsdkvname + "-" + feature + ".jar";
+        zipname = jpushsdkname + "-" + jpushsdkvname + "-" + feature + ".zip";
+    }
+//    copyJarFile(srcFile, jcoredistdir+ feature, jarName);
+    //拷贝混淆包
+    delete(jpushresdir + "/libs/")
+    delete(jpushresdir + "/example/demo/libs")
+    copyJarFile(srcFile, jpushresdir + "/libs/", jarName);
+    copyFile(jpushresdir + "/libs/", jpushresdir + "/example/demo/libs");
+    copyJarFileInclude(jpushexampledir + "/demo/libs", jpushresdir + "/example/demo/libs", "lib-ios-dialog-debug.aar", "lib-dialog-for-demo.aar")
+
+
+    ant.zip(destfile: distdir + "/" + zipname) {
+        fileset(dir: jpushresdir) {
+
+        }
+    }
+
+
+    // 生成 Maven 发布资源
+    if (feature == "release") {
+        dealMvnZip("jpush")
+    } else if (feature == "debug") {
+        dealMvnZip("jpush_debug")
+    } else if (feature == "google_play") {
+        dealMvnZip("jpush_google")
+    } else if (feature == "jscenarios") {
+        delete(distdir + "/" + zipname)
+        dealMvnZip("jpush_jscenarios")
+
+//        String arrname = jpushsdkname + "-" + jpushsdkvname + "-" + feature + ".aar";
+//        String srcAARName = "jpush-package-" + feature + ".aar";
+//        copyFileInclude("$project.buildDir" + "/outputs/aar/" + srcAARName, distdir + "/", srcAARName, arrname);
+    } else if (feature == "jscenarios_debug") {
+        delete(distdir + "/" + zipname)
+        dealMvnZip("jpush_jscearios_debug")
+
+//        String arrname = jpushsdkname + "-" + jpushsdkvname + "-" + feature + ".aar";
+//        String srcAARName = "jpush-package-" + feature + ".aar";
+//        copyFileInclude("$project.buildDir" + "/outputs/aar/" + srcAARName, distdir + "/", srcAARName, arrname);
+    } else if (feature == "jscenarios_google_play") {
+        delete(distdir + "/" + zipname)
+        dealMvnZip("jpush_google_jscenarios")
+
+//        String arrname = jpushsdkname + "-" + jpushsdkvname + "-" + feature + ".aar";
+//        String srcAARName = "jpush-package-" + feature + ".aar";
+//        copyFileInclude("$project.buildDir" + "/outputs/aar/" + srcAARName, distdir + "/", srcAARName, arrname);
+    }
+}
+
+
+// name 别名映射表
+private String getNameAlias(String name) {
+    def nameAliasMap = [
+        "jpush": "r",                    // release
+        "jpush_debug": "d",              // debug
+        "jpush_google": "g",             // google_play
+        "jpush_jscenarios": "js",         // jscenarios
+        "jpush_jscearios_debug": "jsd",  // jscenarios_debug (注意拼写)
+        "jpush_google_jscenarios": "gjs"  // jscenarios_google_play
+    ]
+    return nameAliasMap.get(name, name)  // 如果找不到映射，返回原始 name
+}
+
+// 在 AndroidManifest.xml 中添加 JPUSH_MD5 meta-data
+private void addJPushMD5ToManifest(String manifestPath, String name) {
+    def manifestFile = new File(manifestPath)
+    if (!manifestFile.exists()) {
+        println "警告: AndroidManifest.xml 文件不存在: ${manifestPath}"
+        return
+    }
+    
+    try {
+        // 读取文件内容
+        def content = manifestFile.text
+        
+        // 检查是否已经存在 JPUSH_MD5
+        if (content.contains('android:name="JPUSH_MD5"')) {
+            println "AndroidManifest.xml 中已存在 JPUSH_MD5，跳过添加"
+            return
+        }
+        
+        // 判断是否是 Jenkins 环境：0不是，1是
+        def isJenkins = gradle.ext.isJeknins ? "1" : "0"
+        
+        // 获取 name 的别名
+        def nameAlias = getNameAlias(name)
+        
+        // 构建 value 值：是否是Jenkins环境+jpushsdkvcode+gitCommitHash+jpushrealBuildId+name别名
+        def md5Value = "${isJenkins}:${jpushsdkvcode}:${gitCommitHash}:${jpushrealBuildId}:${nameAlias}"
+        
+        // 构建 meta-data 标签（单独一行，保持与 </application> 相同的缩进）
+        def metaDataTag = """        <meta-data android:name="JPUSH_MD5" android:value="${md5Value}" />"""
+        
+        // 在 </application> 之前插入 meta-data
+        def pattern = /(\s*)<\/application>/
+        if (content =~ pattern) {
+            content = content.replaceAll(pattern, "\n${metaDataTag}\n\$1</application>")
+            manifestFile.text = content
+            println "成功在 AndroidManifest.xml 中添加 JPUSH_MD5: ${md5Value}"
+        } else {
+            println "警告: 未找到 </application> 标签，无法添加 JPUSH_MD5"
+        }
+    } catch (Exception e) {
+        println "添加 JPUSH_MD5 到 AndroidManifest.xml 失败: ${e.message}"
+        e.printStackTrace()
+    }
+}
+
+private void dealMvnZip(String name) {
+    def zipName = name + ".zip"
+    copyFile(jpushresdir + "/libs/", distdir + "/mavenCentral/" + name + "/libs");
+    copyFile(jpushresdir + "/res/", distdir + "/mavenCentral/" + name + "/main/res");
+    
+    // 在AndroidManifest.xml中的</application>上面添加<meta-data android:name="JPUSH_MD5" android:value="" />
+    // 是否是Jeknins环境：0不是，1是
+    // value=是否是Jeknins环境+jpushsdkvcode+gitCommitHash+jpushrealBuildId+name
+    def manifestPath = distdir + "/mavenCentral/" + name + "/main/AndroidManifest.xml"
+    addJPushMD5ToManifest(manifestPath, name)
+    
+    ant.zip(destfile: distdir + "/mavenCentral/" + zipName) {
+        fileset(dir: distdir + "/mavenCentral/" + name) {
+
+        }
+    }
+}
+
+def jscenarios_aar(Object buildType) {
+    println("jscenarios_aar buildType:" + buildType)
+    String feature = buildType.name
+    println("jscenarios_aar:" + feature)
+
+    if (feature == "jscenarios") {
+    } else if (feature == "jscenarios_debug") {
+    } else if (feature == "jscenarios_google_play") {
+    } else {
+        return task(feature)
+    }
+
+
+    String arrname = jpushsdkname + "-" + jpushsdkvname + "-" + feature + ".aar";
+    String srcAARName = "jpush-package-" + feature + ".aar";
+
+    def srcAarPath = "$project.buildDir" + "/outputs/aar/" + srcAARName
+    def unAarPath = "$project.buildDir" + "/outputs/aar/" + feature
+
+
+    String unAAR = "unAAR_" + srcAARName
+    String delAAR = "delAAR_" + srcAARName
+    task(unAAR, type: Copy) {
+        from zipTree(srcAarPath)
+        into unAarPath
+    }.finalizedBy(delAAR)
+
+    // 删除 libs 目录和 classes.jar 文件
+    task(delAAR, type: Delete) {
+        delete fileTree(dir: unAarPath, include: ['libs/**', 'classes.jar'])
+    }.doLast {
+        def srcFile = getJarDir("$project.buildDir", feature);
+        copyJarFile(srcFile, unAarPath, "classes.jar")
+        ant.zip(destfile: distdir + "/" + arrname) {
+            fileset(dir: unAarPath) {
+
+            }
+        }
+    }
+    return unAAR
+}
+
+def myProguard(Object buildType) {
+    println("myProguard buildType:" + buildType)
+    String feature = buildType.name
+    println("myProguard:" + feature)
+    println("myProguard java.version:" + System.getProperty('java.version'))
+    List<String> injarsPath = getInjarsPath(feature)
+    List<String> libraryjarsOnlyPath = getLibraryjarsOnlyPath(feature)
+
+    List<String> configurationPath = buildType.proguardFiles
+    //in
+    def inLibsPath = "${project.buildDir}/proguard_libs/"
+    String injarsPathAll = inLibsPath + feature + "/libs/"
+    String libraryjarsOnlyPathAll = inLibsPath + feature + "/libs_only/"
+    //out
+    String mappingPath = "${project.buildDir}/outputs/mapping/" + feature + "/"
+    String outjarsPath = getJarDir("${project.buildDir}", feature) + "/classes.jar"
+
+
+    String taskName = feature + "_myProguard"
+    String taskPrepareForName = taskName + "_prepare_for"
+    task(taskPrepareForName) {
+        doFirst {
+            println("doFirst:" + taskPrepareForName)
+            println("myProguard start:" + feature)
+            println("injarsPath:" + injarsPath)
+            println("libraryjarsPath:" + libraryjarsOnlyPath)
+
+            for (int i = 0; i < injarsPath.size(); i++) {
+                copyFile(injarsPath.get(i), injarsPathAll)
+            }
+            for (int i = 0; i < libraryjarsOnlyPath.size(); i++) {
+                copyFile(libraryjarsOnlyPath.get(i), libraryjarsOnlyPathAll)
+            }
+
+            println("mappingPath:" + mappingPath)
+            println("outjarsPath:" + outjarsPath)
+            println(new File(mappingPath).deleteDir())
+            println(new File(outjarsPath).delete())
+
+            println("injarsPathAll:" + injarsPathAll)
+            println("libraryjarsOnlyPathAll:" + libraryjarsOnlyPathAll)
+            println("configurationPath:" + configurationPath)
+        }
+    }
+    Object o = android
+    return task(taskName, type: proguard.gradle.ProGuardTask) {
+
+        configuration configurationPath
+        injars(injarsPathAll)
+        libraryjars(libraryjarsOnlyPathAll)
+        libraryjars getCompileSdkPath(o)
+
+        // Automatically handle the Java version of this build.
+        if (System.getProperty('java.version').startsWith('1.')) {
+            // Before Java 9, the runtime classes were packaged in a single jar file.
+            libraryjars "${System.getProperty('java.home')}/lib/rt.jar"
+        } else {
+            // As of Java 9, the runtime classes are packaged in modular jmod files.
+            libraryjars "${System.getProperty('java.home')}/jmods/java.base.jmod", jarfilter: '!**.jar', filter: '!module-info.class'
+            //libraryjars "${System.getProperty('java.home')}/jmods/....."
+        }
+
+        verbose
+
+        printseeds(mappingPath + "seeds.txt")
+        printmapping(mappingPath + "mapping.txt")
+
+        outjars(outjarsPath)
+    }.dependsOn(taskPrepareForName)
+
+
+}
+
+private List<String> getLibraryjarsOnlyPath(String feature) {
+    List<String> libraryjarsOnlyPath = new ArrayList<>()
+    libraryjarsOnlyPath.add(jcorelibs + "/")
+    return libraryjarsOnlyPath
+}
+
+private List<String> getInjarsPath(String feature) {
+//in
+    List<String> injarsPath = new ArrayList<>()
+//    if ("debug" == feature) {
+//        injarsPath.add(distdir + "/" + jpushsdkname + "-" + jpushsdkvname + "-debug-b" + jpushrealBuildId + ".jar")
+//        injarsPath.add(distdir + "/../asuslibs/asus.jar")
+//        injarsPath.add(distdir + "/" + jpushsdkname + "-" + jpushsdkvname + "-support.jar")
+//        injarsPath.add(distdir + "/../locallibs/jiguang-jpush-local-debug.jar")
+//    } else if ("release" == feature) {
+//        injarsPath.add(distdir + "/" + jpushsdkname + "-" + jpushsdkvname + ".jar")
+//        injarsPath.add(distdir + "/../asuslibs/asus.jar")
+//        injarsPath.add(distdir + "/" + jpushsdkname + "-" + jpushsdkvname + "-support.jar")
+//        injarsPath.add(distdir + "/../locallibs/jiguang-jpush-local-release.jar")
+//    } else {
+//        println("没有判断  feature:" + feature)
+//        throw new GradleException("没有判断 feature:" + feature)
+//    }
+
+    injarsPath.add(getLibsDirectory("${project.buildDir}", feature))
+    injarsPath.add(getJarDir("${project.buildDir}", feature))
+    return injarsPath
+}
+
+
+if (localdebug.equals("false")) {
+//    assemble.finalizedBy obfuscateAction
+    android.buildTypes.all { buildType ->
+        println("Processing build type: ${buildType.name}")
+        def proguardTask = myProguard(buildType)
+        def jscenarios_aarTask = jscenarios_aar(buildType)
+        proguardTask.finalizedBy obfuscateAction
+        proguardTask.finalizedBy jscenarios_aarTask
+        assemble.finalizedBy proguardTask
+    }
+}
+
+private void zipThirdPushSDK(String zipname) {
+    copyJarFileInclude(jpushsdkdir + "/proguard", jpushresdir + "/example/demo/src/main", "AndroidManifest_Example_for_third_push_sdk.xml", "AndroidManifest.xml")
+    copyJarFileInclude(jpushsdkdir + "/proguard", jpushresdir, "AndroidManifest_Example_for_third_push_sdk.xml", "AndroidManifest.xml")
+    copyJarFileInclude(jpushsdkdir + "/proguard", jpushresdir, "厂商-JPush-Token回调说明.md", "厂商-JPush-Token回调说明.md")
+    copyJarFileInclude(jpushsdkdir + "/proguard", jpushresdir + "/example", "build-thirdsdk.gradle", "build.gradle")
+    copyJarFileInclude(jpushsdkdir + "/proguard", jpushresdir + "/example/demo", "build-thirdsdk-demo.gradle", "build.gradle")
+//    copyJarFileInclude(jpushsdkdir+"/proguard",jpushresdir+"/example/demo/src/main/java/com/example/jpushdemo","MainActivity-thirdsdk.java","MainActivity.java")
+    copyJarFileInclude(jpushsdkdir + "/proguard", jpushresdir + "/example/demo/src/main/java/cn/jiguang/demo/jpush", "OpenClickActivity.java", "OpenClickActivity.java")
+
+    copyFile(distdir + "/third-push", jpushresdir + "/third-push")
+    copyFile(jpushresdir + "/third-push/xiaomi/libs", jpushresdir + "/example/demo/libs")
+    copyFile(jpushresdir + "/third-push/huawei/libs", jpushresdir + "/example/demo/libs")
+    copyFile(jpushresdir + "/third-push/huawei/res", jpushresdir + "/example/demo/src/main/res")
+    copyFile(jpushresdir + "/third-push/meizu/libs", jpushresdir + "/example/demo/libs")
+    copyFile(jpushresdir + "/third-push/fcm/libs", jpushresdir + "/example/demo/libs")
+    copyFile(jpushresdir + "/third-push/oppo/libs", jpushresdir + "/example/demo/libs")
+    copyFile(jpushresdir + "/third-push/vivo/libs", jpushresdir + "/example/demo/libs")
+    copyFile(jpushresdir + "/third-push/honor/libs", jpushresdir + "/example/demo/libs")
+    copyFile(jpushresdir + "/third-push/nio/libs", jpushresdir + "/example/demo/libs")
+
+    zipjpush(zipname)
+    //还原文件
+    delete(jpushresdir + "/third-push")
+    resetExample()
+    copyJarFileInclude(jpushsdkdir + "/proguard", jpushresdir, "AndroidManifest_Example.xml", "AndroidManifest.xml")
+    delete(jpushresdir + "/厂商-JPush-Token回调说明.md")
+}
+
+private void zipjpush(String zipname) {
+    ant.zip(destfile: distdir + "/" + zipname) {
+        fileset(dir: jpushresdir) {
+        }
+    }
+    ant.zip(destfile: distdir + "/mavenCentral/" + jpushsdkname + "-" + jpushsdkvname + "-release.zip") {
+        fileset(dir: jpushresdir) {
+        }
+    }
+}
+
+class JarPath {
+    static String DEBUG = "debug"
+    static String RELEASE = "release"
+    static String distdir;
+    static String jpushsdkname;
+    static String jpushsdkvname;
+    static String jpushrealBuildId;
+
+
+    static String getAsusPath(String type) {
+        return distdir + "/../asuslibs/asus.jar"
+    }
+
+    static String getSupportPath(String type) {
+        return distdir + "/" + jpushsdkname + "-" + jpushsdkvname + "-support.jar"
+    }
+
+    static String getGooglePlayPath(String type) {
+//        if (JarPath.DEBUG.equals(type)) {
+//            return distdir + "/" + jpushsdkname + "-" + jpushsdkvname + "-google_play.jar"
+//        }
+        return distdir + "/" + jpushsdkname + "-" + jpushsdkvname + "-google_play.jar"
+    }
+
+    static String getGooglePlayLocalPath(String type) {
+//        if (JarPath.DEBUG.equals(type)) {
+//            return distdir + "/../locallibs/jiguang-jpush-local-google_play.jar"
+//        }
+        return distdir + "/../locallibs/jiguang-jpush-local-google_play.jar"
+    }
+
+    static String getJPushLocalPath(String type) {
+        if (JarPath.DEBUG.equals(type)) {
+            return distdir + "/../locallibs/jiguang-jpush-local-debug.jar"
+        }
+        return distdir + "/../locallibs/jiguang-jpush-local-release.jar"
+    }
+
+    static String getJPushPath(String type) {
+        if (JarPath.DEBUG.equals(type)) {
+            distdir + "/" + jpushsdkname + "-" + jpushsdkvname + "-debug-b" + jpushrealBuildId + ".jar"
+        }
+        return distdir + "/" + jpushsdkname + "-" + jpushsdkvname + ".jar"
+    }
+
+    static String getJScenariosPath(String type) {
+        if (JarPath.DEBUG.equals(type)) {
+            return distdir + "/" + jpushsdkname + "-" + jpushsdkvname + "-jscenarios-debug-b" + jpushrealBuildId + ".jar"
+        }
+        return distdir + "/" + jpushsdkname + "-" + jpushsdkvname + "-jscenarios.jar"
+    }
+
+}
+
+class JARDependencies {
+
+    static String[] getJScenariosDependencies(String type) {
+        List<String> list = new ArrayList<>()
+        list.add(JarPath.getJPushPath(type))
+        list.add(JarPath.getAsusPath(type))
+        list.add(JarPath.getSupportPath(type))
+        list.add(JarPath.getJPushLocalPath(type))
+        list.add(JarPath.getJScenariosPath(type))
+        return list.toArray()
+    }
+
+    static String[] getJScenariosGooglePlayDependencies(String type) {
+        List<String> list = new ArrayList<>()
+        list.add(JarPath.getGooglePlayPath(type))
+        list.add(JarPath.getGooglePlayLocalPath(type))
+        list.add(JarPath.getAsusPath(type))
+        list.add(JarPath.getSupportPath(type))
+        list.add(JarPath.getJScenariosPath(type))
+        return list.toArray()
+    }
+
+    static String[] getGooglePlayDependencies(String type) {
+        List<String> list = new ArrayList<>()
+        list.add(JarPath.getGooglePlayPath(type))
+        list.add(JarPath.getGooglePlayLocalPath(type))
+        list.add(JarPath.getAsusPath(type))
+        list.add(JarPath.getSupportPath(type))
+        return list.toArray()
+    }
+}
+
+
+dependencies {
+    JarPath.distdir = distdir
+    JarPath.jpushsdkname = jpushsdkname
+    JarPath.jpushsdkvname = jpushsdkvname
+    JarPath.jpushrealBuildId = jpushrealBuildId
+
+
+    debugImplementation files(distdir + "/" + jpushsdkname + "-" + jpushsdkvname + "-debug-b" + jpushrealBuildId + ".jar")
+    releaseImplementation files(distdir + "/" + jpushsdkname + "-" + jpushsdkvname + ".jar")
+    jscenarios_debugImplementation files(JARDependencies.getJScenariosDependencies(JarPath.DEBUG))
+    jscenariosImplementation files(JARDependencies.getJScenariosDependencies(JarPath.RELEASE))
+    jscenarios_google_playImplementation files(JARDependencies.getJScenariosGooglePlayDependencies(JarPath.RELEASE))
+    google_playImplementation files(JARDependencies.getGooglePlayDependencies(JarPath.RELEASE))
+
+    ssp_demoImplementation files(distdir + "/" + jpushsdkname + "-" + jpushsdkvname + "-ssp_demo.jar")
+
+    debugImplementation files(distdir + "/../asuslibs/asus.jar")
+    releaseImplementation files(distdir + "/../asuslibs/asus.jar")
+    ssp_demoImplementation files(distdir + "/../asuslibs/asus.jar")
+
+
+    debugImplementation files(distdir + "/" + jpushsdkname + "-" + jpushsdkvname + "-support.jar")
+    releaseImplementation files(distdir + "/" + jpushsdkname + "-" + jpushsdkvname + "-support.jar")
+    ssp_demoImplementation files(distdir + "/" + jpushsdkname + "-" + jpushsdkvname + "-support.jar")
+
+    debugImplementation files(distdir + "/../locallibs/jiguang-jpush-local-debug.jar")
+    releaseImplementation files(distdir + "/../locallibs/jiguang-jpush-local-release.jar")
+    ssp_demoImplementation files(distdir + "/../locallibs/jiguang-jpush-local-release.jar")
+
+
+    dyImplementation files(distdir + "/" + jpushsdkname + "-" + jpushsdkvname + "-dy-b" + jpushrealBuildId + ".jar")
+    dy_debugImplementation files(distdir + "/" + jpushsdkname + "-" + jpushsdkvname + "-dy_debug-b" + jpushrealBuildId + ".jar")
+
+    compileOnly fileTree(include: ['*.jar'], dir: jcorelibs)
+}

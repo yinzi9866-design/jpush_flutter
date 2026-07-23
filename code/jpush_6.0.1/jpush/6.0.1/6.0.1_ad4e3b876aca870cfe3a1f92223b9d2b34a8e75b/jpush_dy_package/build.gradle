@@ -1,0 +1,111 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'cn.jiguang.jpush'
+    compileSdk jcompileSdkVersion
+    buildFeatures.buildConfig = true
+    defaultConfig {
+        minSdk jminSdkVersion
+        targetSdk jtargetSdkVersion
+        applicationId "cn.jiguang.jpush"
+        versionCode jpushsdkvcode
+        versionName jpushsdkvname
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+
+}
+task obfuscateAction() {
+    doLast {
+        //拷贝apk包
+//        copyJarFileInclude(dyProjectDir+"/build/outputs/apk/debug/",distdir,"jpush_dy_package-debug.apk", "1-verison-jpush-"+jpushsdkvname+"-debug.jar")
+//        copyJarFileInclude(dyProjectDir+"/build/outputs/apk/release/",distdir,"jpush_dy_package-release-unsigned.apk", "1-verison-jpush-"+jpushsdkvname+"-release.jar")
+
+        File file = new File(distdir + "/third-dy/assets/jpush");
+        File[] files = file.listFiles();
+        for (int i = 0; i < files.length; i++) {
+            File tmpFile = files[i];
+            String name = tmpFile.getName().replace("jar","bks");
+            String tmpName = tmpFile.getParentFile().getAbsolutePath()+"/"+name;
+            tmpFile.renameTo(tmpName);
+        }
+        copyJarFileInclude(plugindir+"/resources",distdir, jpushsdkname + "-" + jpushsdkvname+".jar",jpushsdkname + "-" + jpushsdkvname+".jar")
+
+        //拷贝华为动态加载插件
+        String dexName = "2002-version-huawei"+"-v"+jpushsdkvname+".bks";
+        copyJarFile(huaweidir+"/resources/", distdir+"/third-dy/assets/jpush/", dexName);
+
+        //拷贝manifest文件
+        copyJarFileInclude(plugindir+"/resources",distdir + "/third-dy","AndroidManifest_Example.xml","AndroidManifest.xml")
+        copyJarFileInclude(plugindir+"/resources",distdir + "/third-dy","JPush厂商动态加载版集成文档.md","JPush厂商动态加载版集成文档.md")
+        //
+        copyFile(jpushresdir+"/res",distdir+"/third-dy/res")
+
+        copyJarFileInclude(distdir,distdir + "/third-dy/libs",jpushsdkname+"-"+jpushsdkvname+".jar",jpushsdkname+"-"+jpushsdkvname+".jar")
+
+        copyFile(huaweidir+"/resources/res",distdir+"/third-dy/other/huawei/res")
+        copyFile(huaweidir+"/resources/assets",distdir+"/third-dy/other/huawei/assets")
+
+        copyFile(meizudir+"/resources/res",distdir+"/third-dy/other/meizu/res")
+
+        copyFile(distdir+"/third-push/fcm",distdir+"/third-dy/other/fcm/")
+        ant.zip(destfile: distdir+"/"+jpushsdkname+"-"+jpushsdkvname+"-third-push-动态加载-sdk.zip") {
+            fileset(dir: distdir+"/third-dy") {
+            }
+        }
+
+    }
+}
+
+if(localdebug.equals("false")){
+    assemble.finalizedBy obfuscateAction
+    setApkTask("debug")
+    setApkTask("release")
+}
+
+private void setApkTask(String type){
+    String dexName = distdir+"/2-verison-jpush-"+jpushsdkvname+"-"+type+".jar"
+    //加密
+    String encrtyTask = "encrty"+type+"Task"
+    task(encrtyTask){
+        doLast{
+            println("encrty "+dexName)
+            encrtyFile(new File(dexName))
+        }
+    }
+    String copyTask = "copy"+type+"Task";
+    String srcDir = dyProjectDir+"/build/outputs/apk/"+type+"/"
+    String includeName = type.equals("debug")?"jpush_dy_package-debug.apk":"jpush_dy_package-release-unsigned.apk"
+    task(copyTask,type:Copy){
+        from(srcDir)
+        into(distdir)
+        include(includeName)
+//        rename{
+//            String fileName -> //在复制时重命名文件 (本地使用该方式，线上需要改回来）
+//                fileName = dexName
+//        }
+        rename (includeName, dexName)
+    }.finalizedBy encrtyTask
+
+    assemble.finalizedBy copyTask
+
+}
+
+dependencies {
+    releaseImplementation files(dyProjectDir + "/libs/" + jpushsdkname+"-"+jpushsdkvname+"-dy-b"+jpushrealBuildId+".jar")
+    debugImplementation files(dyProjectDir+"/libs/" + jpushsdkname + "-" + jpushsdkvname + "-dy_debug-b" + jpushrealBuildId + ".jar")
+
+}

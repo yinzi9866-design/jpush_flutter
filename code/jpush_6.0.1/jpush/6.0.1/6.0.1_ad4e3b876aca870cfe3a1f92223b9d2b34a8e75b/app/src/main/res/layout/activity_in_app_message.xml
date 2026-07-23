@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/colorPrimary"
+    tools:context="cn.jpush.example.InAppMessageActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <Button
+            android:layout_marginTop="10dp"
+            android:id="@+id/btn_model_style"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="模态样式(跳转小程序)"/>
+
+        <Button
+            android:layout_marginTop="20dp"
+            android:id="@+id/btn_banner_style"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Banner样式(顶部)"/>
+
+        <Button
+            android:id="@+id/btn_bottom_pictext"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+
+            android:text="底部图文消息(小程序)"/>
+
+        <Button
+            android:layout_marginTop="20dp"
+            android:id="@+id/btn_float_style"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="悬浮窗口(左侧 h5下载)"/>
+
+        <Button
+            android:id="@+id/btn_bottom_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="悬浮窗口(右侧)"/>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <Button
+            android:id="@+id/btn_top_pictext"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="顶部图文消息(包不为空deeplink)"/>
+
+        <Button
+            android:id="@+id/btn_top_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="顶部文字消息(包空webUrl)"/>
+
+        <Button
+            android:id="@+id/btn_top_pic"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="顶部图片消息(包空deepLink)"/>
+
+    </LinearLayout>
+
+
+    <EditText
+        android:layout_marginTop="10dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:textColor="#ffffff"/>
+
+    <Button
+        android:id="@+id/btn_bottom_pictext1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="50dp"
+        android:visibility="gone"
+        android:text="底部图文消息(小程序)"/>
+
+    <Button
+        android:id="@+id/btn_bottom_text1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:text="悬浮窗口(右侧)"/>
+
+    <Button
+        android:id="@+id/btn_bottom_pic"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:text="底部图片消息(包在未安装，跳转fail_action_link)"/>
+
+    <Button
+        android:layout_marginTop="10dp"
+        android:id="@+id/btn_h5_close"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="拉取应用内消息(主动拉取接口)"/>
+    <Button
+        android:id="@+id/btn_intent_open"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="30dp"
+        android:text="deepLink跳转"/>
+    <Button
+        android:id="@+id/btn_open_activity"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="打开一个页面"/>
+
+
+</LinearLayout>

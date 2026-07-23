@@ -1,0 +1,128 @@
+buildscript {
+    dependencies {
+        classpath 'com.android.tools.build:gradle:4.0.0'
+        //google
+        classpath 'com.google.gms:google-services:4.4.2'
+        //huawei
+        classpath 'com.huawei.agconnect:agcp:1.9.1.300'
+
+        classpath 'com.guardsquare:proguard-gradle:7.5.0'
+
+//        classpath 'com.android.tools.r8:r8:4.1.3' // 使用最新版本的 R8
+    }
+}
+
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.library) apply false
+}
+
+
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}
+
+ext{
+    //输出目录
+    distdir=project.rootDir.absolutePath+"/dist"
+    //插件工程目录
+    dyProjectDir=project.rootDir.absolutePath+"/jpush_dy_package"
+    //build版本
+    Build_ID = gradle.ext.buildId+"";
+    //从配置文件中解析出相关的配置信息以供gradle内部使用。在xml中一样会解析。
+    Properties properties = new Properties()
+    properties.load(project.rootProject.file('local.properties').newDataInputStream())
+    sdkdir = properties.getProperty("sdk.dir")
+    javadir = properties.getProperty("java.dir")
+
+    sdk_target = properties.getProperty("android-target")
+    if(sdk_target==null){
+        sdk_target = "android-21"
+    }
+    //true本地调试使用compile集成各个sdk。false:打包时需将依赖方式换成provide的方式
+    localdebug = properties.getProperty("sdk-local-debug")
+    if(localdebug==null){
+        localdebug = "false"
+    }
+
+    Properties buildProperties= new Properties()
+    buildProperties.load(project.rootProject.file('build.properties').newDataInputStream())
+
+    //jpush相关
+    jpushsdkvcode = buildProperties.get("jpushsdkvcode") as Integer
+    jpushsdkvname = buildProperties.get("jpushsdkvname")
+    jpushpluginname = buildProperties.get("jpushpluginname")
+    jpushsdkname =  buildProperties.get("jpushsdkname")
+    jpushbaseId = properties.getProperty("jpush-build-base-id")
+    if(jpushbaseId==null){
+        jpushbaseId = "300";
+    }
+    jpushsdkdir = project.rootDir.absolutePath+"/pushsdk"
+    jpushresdir = jpushsdkdir+"/resources/jpush-android"
+    jpushexampledir = project.rootDir.absolutePath+"/example"
+    jpushrealBuildId = ((jpushbaseId == null) ? 0 : Integer.parseInt((String) jpushbaseId)) + ((gradle.ext.buildId == null) ? 0 : Integer.parseInt((String) gradle.ext.buildId))
+    thirdPushJarName = "jpush-android-plugin"
+    // 获取当前编译提交的git版本
+    def getGitCommitHash = { ->
+        try {
+            def stdout = new ByteArrayOutputStream()
+            exec {
+                commandLine 'git', 'rev-parse', '--short', 'HEAD'
+                standardOutput = stdout
+                // 避免git未初始化时报错
+                ignoreExitValue = true
+            }
+            def hash = stdout.toString().trim()
+            return hash ?: "unknown"
+        } catch (Exception e) {
+            return "unknown"
+        }
+    }
+    gitCommitHash = getGitCommitHash()
+
+    // 华为推送版本
+    huaweipushversion = buildProperties.get("huaweipushversion")
+    
+    // Firebase 相关版本
+    firebaseMessagingVersion = buildProperties.get("firebaseMessagingVersion")
+    
+    // 荣耀推送版本
+    honorPushVersion = buildProperties.get("honorPushVersion")
+    
+    // 第三方推送模块的artifactId配置
+    xiaomiThPushArtifactId = buildProperties.get("xiaomiThPushArtifactId")
+    meizuThPushArtifactId = buildProperties.get("meizuThPushArtifactId")
+    nioThPushArtifactId = buildProperties.get("nioThPushArtifactId")
+    oppoThPushArtifactId = buildProperties.get("oppoThPushArtifactId")
+    vivoThPushArtifactId = buildProperties.get("vivoThPushArtifactId")
+    honorThPushArtifactId = buildProperties.get("honorThPushArtifactId")
+    huaweiThPushArtifactId = buildProperties.get("huaweiThPushArtifactId")
+    fcmThPushArtifactId = buildProperties.get("fcmThPushArtifactId")
+
+    locallibs = project.rootDir.absolutePath+"/locallibs"
+    jcorelibs = project.rootDir.absolutePath+"/jcorelibs"
+
+    //三方厂商工程目录
+    xiaomidir = project.rootDir.absolutePath+"/third-push-xiaomi";
+    meizudir = project.rootDir.absolutePath+"/third-push-meizu";
+    huaweidir = project.rootDir.absolutePath+"/third-push-huawei";
+    honordir = project.rootDir.absolutePath+"/third-push-honor";
+    niodir = project.rootDir.absolutePath+"/third-push-nio";
+    fcmdir = project.rootDir.absolutePath+"/third-push-fcm";
+    oppodir = project.rootDir.absolutePath+"/third-push-oppo";
+    vivodir = project.rootDir.absolutePath+"/third-push-vivo";
+    basicdir = project.rootDir.absolutePath+"/third_basic";
+    plugindir = project.rootDir.absolutePath+"/third_push_dy";
+    jcompileSdkVersion =30
+    jbuildToolsVersion ="30.0.0"
+    jminSdkVersion =21
+    jtargetSdkVersion =34
+    jversionCode =441
+    jversionName ="4.4.1"
+
+}
+
+//为每个子Project加载utils.gradle 。当然，这句话可以放到buildscript花括号之后
+apply from: rootProject.getRootDir().getAbsolutePath() + "/utils.gradle"

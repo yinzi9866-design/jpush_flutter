@@ -1,0 +1,143 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'cn.jpush.android.thirdpush.vivo'
+    buildFeatures.buildConfig = true
+    compileSdk  jcompileSdkVersion
+    defaultConfig {
+        minSdk  jminSdkVersion
+        targetSdkVersion  jtargetSdkVersion
+        versionCode jversionCode
+        versionName jversionName
+
+        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "plugin_sdk_version_name", jpushpluginname)
+        consumerProguardFiles 'proguard-rules-aar.pro','../aar_proguard_all/proguard-rules-aar-all.pro'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+        dy {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+tasks.getByName("assemble") {
+    it.doLast {
+        if ("false".equals(localdebug)) {
+            ant.zip(destfile: distdir + "/third-push-vivo-obfuscate.zip") {
+                fileset(dir: "$project.buildDir" + "/outputs/mapping") {
+
+                }
+            }
+            copyjartodist()
+
+            ant.zip(destfile: distdir + "/mavenCentral/vivo.zip") {
+                fileset(dir: distdir + "/mavenCentral/vivo") {
+
+                }
+            }
+            ant.zip(destfile: distdir + "/mavenCentral/vivo_msppush.zip") {
+                fileset(dir: distdir + "/mavenCentral/vivo_msppush") {
+
+                }
+            }
+        }
+    }
+}
+
+public void copyjartodist() {
+    def srcFile = getJarDir("$project.buildDir", "release")
+    def destRootFile = distdir + "/third-push/vivo/"
+    def destFile = destRootFile + "libs/"
+    def jarName = thirdPushJarName + "-vivo" + "-v" + jpushsdkvname + ".jar";
+    copyJarFile(srcFile, destFile, jarName);
+    copyFile(vivodir + "/libs", destFile)
+    copyFile(vivodir + "/resources", destRootFile)
+
+    mavenCopy()
+}
+
+private void mavenCopy() {
+    // Maven 自动发布资源
+    mavenCopyThird_ht()
+    mavenCopyThird()
+}
+
+private void mavenCopyThird_ht() {
+    def destMvnRootFile = distdir + "/mavenCentral/vivo_msppush/"
+    def destMvnFile = destMvnRootFile + "libs/"
+
+    def srcFileAARDir = vivodir + "/libs_aar/"
+    //这里通过srcFileAARDir目录，找目录下的aar文件，给srcFileAARName设置值，这个目录下只能有一个aar
+    def srcFileAARName = getAarFileName(srcFileAARDir)
+    def destFileAARDir = destMvnFile
+    def destFileAARName = thirdPushJarName + "-vivo-th" + "-v" + jpushsdkvname + "-" + srcFileAARName
+    //复制aar到maven
+    copyFileInclude(srcFileAARDir, destFileAARDir, srcFileAARName, destFileAARName)
+    //复制AndroidManifest.xml到maven
+    copyFileInclude(vivodir + "/src/main", destMvnRootFile + "main", "th-AndroidManifest.xml", "AndroidManifest.xml")
+    // 修改mvn_publish.properties文件中的mvn_aar值
+    def destMvnMvnPublishFile = destMvnRootFile + "mvn_publish.properties"
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_aar', destFileAARName)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_version', jpushsdkvname)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_artifactId', vivoThPushArtifactId)
+}
+
+private void mavenCopyThird() {
+    def destMvnRootFile = distdir + "/mavenCentral/vivo/"
+    def destMvnFile = destMvnRootFile + "libs/"
+
+    def srcFileAARDir = "$project.buildDir" + "/outputs/aar/"
+    def srcFileAARName = "third-push-vivo-release.aar"
+    def destFileAARDir = destMvnFile
+    def destFileAARName = thirdPushJarName + "-vivo" + "-v" + jpushsdkvname + ".aar"
+    //复制aar到maven
+    copyFileInclude(srcFileAARDir, destFileAARDir, srcFileAARName, destFileAARName)
+    //复制AndroidManifest.xml到maven
+    copyFileInclude(vivodir + "/src/main", destMvnRootFile + "main", "AndroidManifest.xml", "AndroidManifest.xml")
+
+    // 修改mvn_publish.properties文件中的mvn_aar值和mvn_jcore_version值
+    def destMvnMvnPublishFile = destMvnRootFile + "mvn_publish.properties"
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_aar', destFileAARName)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_jcore_version', jpushsdkvname)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_jcore_artifactId', vivoThPushArtifactId)
+}
+
+if(localdebug.equals("false")){
+    setDexTask("dy")
+
+}
+
+private void setDexTask(String feature) {
+    String taskName = "make" + feature + "VivoTask";
+    File jarFile = new File(getJarDir("$project.buildDir", feature) + "/classes.jar")
+    String dexName = distdir+"/third-dy/assets/jpush/"+"2005-version-vivo"+"-v"+jpushsdkvname+".jar";
+    task(taskName, type: Exec) {
+        Object[] line = jarToDexCommandLine(android, jarFile.getAbsolutePath(), dexName)
+        commandLine line
+    }
+    assemble.finalizedBy taskName
+
+}
+
+
+dependencies {
+    if ("false".equals(localdebug)) {
+        compileOnly fileTree(dir: 'libs', include: ['*.jar','*.aar'])
+        compileOnly fileTree(dir: locallibs, include: ['*.jar'])
+        dyImplementation fileTree(dir: 'libs', include: ['*.jar'])
+    } else {
+        implementation project(':pushsdk')
+        api fileTree(dir: 'libs', include: ['*.jar','*.aar'])
+    }
+}

@@ -1,0 +1,56 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'cn.jpush.android.scenarios.service'
+    buildFeatures.buildConfig = true
+    compileSdk  jcompileSdkVersion
+    defaultConfig {
+        minSdk  jminSdkVersion
+        targetSdkVersion  jtargetSdkVersion
+        versionCode jpushsdkvcode
+        versionName jpushsdkvname
+        buildConfigField("boolean", "INTERNAL_USE", "false")
+        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildTypes {
+
+        release {
+            minifyEnabled false
+            buildConfigField("boolean", "INTERNAL_USE", "false")
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            buildConfigField("boolean", "INTERNAL_USE", "true")
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+
+dependencies {
+//    if ("false".equals(localdebug)) {
+//        compileOnly fileTree(dir: 'libs', include: ['*.jar','*.aar'])
+//        compileOnly fileTree(dir: locallibs, include: ['*.jar'])
+//        dyImplementation fileTree(dir: 'libs', include: ['*.jar'])
+//    }else{
+    compileOnly fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
+    compileOnly project(':pushsdk')
+//    }
+}
+
+task obfuscateAction() {
+    doLast {
+        copyJarFile(getJarDir("$project.buildDir", "release"), distdir, jpushsdkname + "-" + jpushsdkvname + "-jscenarios.jar")
+        copyJarFile(getJarDir("$project.buildDir", "debug"), distdir, jpushsdkname + "-" + jpushsdkvname + "-jscenarios-debug-b" + jpushrealBuildId + ".jar")
+    }
+}
+
+if (localdebug.equals("false")) {
+    assemble.finalizedBy obfuscateAction
+}

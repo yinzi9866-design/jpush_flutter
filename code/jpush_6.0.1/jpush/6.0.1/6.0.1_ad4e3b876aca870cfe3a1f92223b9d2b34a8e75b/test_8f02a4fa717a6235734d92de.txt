@@ -1,0 +1,151 @@
+8f02a4fa717a6235734d92de
+cn.kkvideos
+// jpush_secret= c3779b862c1e3a17b41ac179
+//线上环境 vip，支持：oppo+极光
+
+通知：
+
+curl -X POST \
+  https://api.jpush.cn/v3/push \
+  -H 'Authorization: Basic OGYwMmE0ZmE3MTdhNjIzNTczNGQ5MmRlOmMzNzc5Yjg2MmMxZTNhMTdiNDFhYzE3OQ==' \
+  -H 'Content-Type: application/json' \
+  -H 'Postman-Token: 3219e5be-6edc-42ba-9218-c1cd7e994e68' \
+  -H 'cache-control: no-cache' \
+  -d '{
+    "platform": "all",
+    "audience": {
+    	"registration_id":["170976fa8bb2d7f9baa"]
+    },
+    "notification": {
+        "android": {
+            "alert": "android通知+自定义广播定速推送校验",
+            "title": "通知+自定义广播定速推送校验",
+            "intent": {
+                "url": "intent:#Intent;action=android.intent.action.MAIN;end"
+            },
+            "extras": {
+                "m": "mmmmmm",
+                "n": "nnnnnn"
+            }
+        },
+        "hmos": {
+            "alert": "hmos通知+自定义广播定速推送校验",
+            "title": "通知+自定义广播定速推送校验",
+            "category": "IM",
+            "test_message": true,
+            "extras": {
+                "a": "aaaaaa",
+                "c": "cccccc"
+            }
+        },
+        "ios": {
+            "alert": "ios通知+自定义广播定速推送校验"
+        }
+    },
+    "message": {
+        "msg_content": "Hi,JPush11",
+        "extras": {
+            "f": "ffffff",
+            "g": "gggggg"
+        }
+    },
+    "options": {
+        "time_to_live": 240,
+        "apns_production": false
+    }
+}'
+
+
+
+
+
+
+
+//inapp,expired字段要修改，这是过期时间
+curl -X POST \
+  https://api.jpush.cn/v3/push \
+  -H 'Authorization: Basic OGYwMmE0ZmE3MTdhNjIzNTczNGQ5MmRlOmMzNzc5Yjg2MmMxZTNhMTdiNDFhYzE3OQ==' \
+  -H 'Content-Type: application/json' \
+  -H 'Postman-Token: 3219e5be-6edc-42ba-9218-c1cd7e994e68' \
+  -H 'cache-control: no-cache' \
+  -H 'Send-Source: portal' \
+  -d '{
+    "platform":[
+        "android"
+    ],
+    "audience":{
+        "registration_id":[
+            "170976fa8bb2d7f9baa"
+        ]
+    },
+    "inappmessage":{
+        "target":[],
+        "expired":"1732794056000",
+        "delay":3000,
+        "interval":3000,
+        "image":"https://csg-ygwh-1259451974.cos.ap-guangzhou.myqcloud.com/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20241112225423_74b55ea2a5674403a0601ff40da236cb.webp?sign=q-sign-algorithm%3Dsha1%26q-ak%3DAKID19LXit7JUgvMpJCCFLReoyIf1YIvqBse%26q-sign-time%3D1731423359%3B4887096959%26q-key-time%3D1731423359%3B4887096959%26q-header-list%3Dhost%26q-url-param-list%3D%26q-signature%3Dbd02670e1c6683d9abd4dabc60ac0de744b54f61",
+        "click":{
+            "type":1,
+            "action":"https://www.baidu.com"
+        },
+        "type":20,
+        "interstitial":{
+            "title":{
+                "text":"我是标题11",
+                "style":[
+                    1,
+                    60,
+                    2,
+                    "#000000"
+                ]
+            },
+            "content":{
+                "text":"我是内容11",
+                "style":[
+                    0,
+                    40,
+                    3,
+                    "#000000"
+                ]
+            },
+            "buttons":[
+                {
+                    "text":"我是按钮1",
+                    "style":[
+                        0,
+                        40,
+                        1,
+                        "#000000"
+                    ],
+                    "click":{
+                        "type":1,
+                        "action":"https://www.jiguang.cn/"
+                    },
+                    "bg_color":"#FF00FF"
+                },
+                {
+                    "text":"我是按钮2",
+                    "style":[
+                        0,
+                        40,
+                        1,
+                        "#000000"
+                    ],
+                    "click":{
+                        "type":1,
+                        "action":"https://www.baidu.com/"
+                    },
+                    "bg_color":"#00FF00"
+                }
+            ],
+            "close_location":1
+        }
+    },
+    "options":{
+        "time_to_live":86400,
+        "apns_production":false,
+        "portal_extra":{
+            "task":"sdk_banner_test"
+        }
+    }
+}'

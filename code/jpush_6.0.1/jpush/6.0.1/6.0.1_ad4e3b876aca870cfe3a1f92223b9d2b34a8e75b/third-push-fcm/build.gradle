@@ -1,0 +1,118 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'cn.jpush.android.thirdpush.fcm'
+    buildFeatures.buildConfig = true
+    compileSdk  jcompileSdkVersion
+    defaultConfig {
+        minSdk  jminSdkVersion
+        targetSdkVersion  jtargetSdkVersion
+        versionCode jversionCode
+        versionName jversionName
+        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "plugin_sdk_version_name", jpushpluginname)
+        consumerProguardFiles 'proguard-rules-aar.pro','../aar_proguard_all/proguard-rules-aar-all.pro'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+tasks.getByName("assemble") {
+    it.doLast {
+        if ("false".equals(localdebug)) {
+            ant.zip(destfile: distdir + "/third-push-fcm-obfuscate.zip") {
+                fileset(dir: "$project.buildDir" + "/outputs/mapping") {
+
+                }
+            }
+            copyjartodist()
+
+            ant.zip(destfile: distdir + "/mavenCentral/fcm.zip") {
+                fileset(dir: distdir + "/mavenCentral/fcm") {
+
+                }
+            }
+            ant.zip(destfile: distdir + "/mavenCentral/fcm_msppush.zip") {
+                fileset(dir: distdir + "/mavenCentral/fcm_msppush") {
+
+                }
+            }
+        }
+    }
+}
+public void copyjartodist() {
+    def srcFile = getJarDir("$project.buildDir", "release")
+    def destRootFile =  distdir+"/third-push/fcm/"
+    def destFile = destRootFile+"libs/"
+    def destFcmFile = destRootFile+"fcmLibs/"
+    def jarName = thirdPushJarName+"-fcm"+"-v"+jpushsdkvname+".jar";
+    copyJarFile(srcFile, destFile, jarName);
+    copyFile(fcmdir+"/libs",destFcmFile)
+    copyFile(fcmdir+"/resources",destRootFile)
+
+
+    mavenCopy()
+}
+
+private void mavenCopy() {
+    // Maven 自动发布资源
+    mavenCopyThird_ht()
+    mavenCopyThird()
+}
+
+private void mavenCopyThird_ht() {
+    def destMvnRootFile = distdir + "/mavenCentral/fcm_msppush/"
+    //复制AndroidManifest.xml到maven
+    copyFileInclude(fcmdir + "/src/main", destMvnRootFile + "main", "th-AndroidManifest.xml", "AndroidManifest.xml")
+    // 修改mvn_publish.properties文件中的mvn_aar值
+    def destMvnMvnPublishFile = destMvnRootFile + "mvn_publish.properties"
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_version', jpushsdkvname)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_artifactId', fcmThPushArtifactId)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_jcore_version', firebaseMessagingVersion)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_jcore_artifactId', "firebase-messaging")
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_jcore_group', "com.google.firebase")
+}
+
+private void mavenCopyThird() {
+    def destMvnRootFile = distdir + "/mavenCentral/fcm/"
+    def destMvnFile = destMvnRootFile + "libs/"
+
+    def srcFileAARDir = "$project.buildDir" + "/outputs/aar/"
+    def srcFileAARName = "third-push-fcm-release.aar"
+    def destFileAARDir = destMvnFile
+    def destFileAARName = thirdPushJarName + "-fcm" + "-v" + jpushsdkvname + ".aar"
+    //复制aar到maven
+    copyFileInclude(srcFileAARDir, destFileAARDir, srcFileAARName, destFileAARName)
+    //复制AndroidManifest.xml到maven
+    copyFileInclude(fcmdir + "/src/main", destMvnRootFile + "main", "AndroidManifest.xml", "AndroidManifest.xml")
+
+    // 修改mvn_publish.properties文件中的mvn_aar值和mvn_jcore_version值
+    def destMvnMvnPublishFile = destMvnRootFile + "mvn_publish.properties"
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_aar', destFileAARName)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_jcore_version', jpushsdkvname)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_jcore_artifactId', fcmThPushArtifactId)
+}
+
+
+dependencies {
+
+    if ("false".equals(localdebug)) {
+//        compileOnly fileTree(dir: 'libs', include: ['*.jar'])
+        compileOnly fileTree(dir: locallibs, include: ['*.jar'])
+        compileOnly "com.google.firebase:firebase-messaging:${firebaseMessagingVersion}"
+//        compileOnly 'com.google.firebase:firebase-core:17.0.0'
+    }else{
+        implementation project(':pushsdk')
+//        api fileTree(dir: 'libs', include: ['*.jar','*.aar'])
+        api "com.google.firebase:firebase-messaging:${firebaseMessagingVersion}"
+//        implementation 'com.google.firebase:firebase-core:17.0.0'
+    }
+}

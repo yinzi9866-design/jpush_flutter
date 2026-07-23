@@ -1,0 +1,2 @@
+-dontwarn com.xiaomi.**
+-keep class com.xiaomi.** { *; }

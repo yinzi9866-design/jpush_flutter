@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="cn.jpush.android.scenarios.service">
+
+    <application >
+        <service
+            android:name="cn.jpush.android.scenarios.service.SmartFenceService"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="com.huawei.hms.location.permission.PENDINGINTENT">
+            <intent-filter>
+                <action android:name="com.huawei.hms.location.action.common.geofence" />
+                <action android:name="com.huawei.hms.location.action.jg.geofence" />
+            </intent-filter>
+        </service>
+    </application>
+
+</manifest>

@@ -1,0 +1,5 @@
+cn.jpush.android.base.JPushActionImpl -> cn.p.jpush.JPushActionImpl:
+cn.jpush.android.ui.PopWinActivityImpl -> cn.p.jpush.PopWinActivityImpl:
+cn.jpush.android.ui.PushActivityImpl -> cn.p.jpush.PushActivityImpl:
+cn.jpush.android.webview.bridge.HostJsScope -> cn.p.jpush.HostJsScope:
+

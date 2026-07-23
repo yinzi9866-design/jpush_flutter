@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "378507884282",
+    "project_id": "lxfcm-5e683",
+    "storage_bucket": "lxfcm-5e683.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:378507884282:android:6f02fe4e9492be28737b43",
+        "android_client_info": {
+          "package_name": "cn.allpublic"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "378507884282-en5ga3kh9lqmksfs90hkrgqviamur70c.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDCQkVVgXlBBsLFnjO-EYHTcO3M1BffHqs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "378507884282-en5ga3kh9lqmksfs90hkrgqviamur70c.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

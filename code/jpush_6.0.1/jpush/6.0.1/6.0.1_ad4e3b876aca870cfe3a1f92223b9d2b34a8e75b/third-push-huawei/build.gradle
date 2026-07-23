@@ -1,0 +1,107 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'cn.jpush.android.thirdpush.huawei'
+    buildFeatures.buildConfig = true
+    compileSdk  jcompileSdkVersion
+    defaultConfig {
+        minSdk  jminSdkVersion
+        targetSdkVersion  jtargetSdkVersion
+        versionCode jversionCode
+        versionName jversionName
+        buildConfigField("String", "plugin_sdk_version_name", jpushpluginname)
+        consumerProguardFiles 'proguard-rules-aar.pro','../aar_proguard_all/proguard-rules-aar-all.pro'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+        dy{
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+tasks.getByName("assemble") {
+    it.doLast {
+        if ("false".equals(localdebug)) {
+            ant.zip(destfile: distdir + "/third-push-huawei-obfuscate.zip") {
+                fileset(dir: "$project.buildDir" + "/outputs/mapping") {
+                }
+            }
+            copyjartodist()
+
+            ant.zip(destfile: distdir + "/mavenCentral/huawei.zip") {
+                fileset(dir: distdir + "/mavenCentral/huawei") {
+
+                }
+            }
+            ant.zip(destfile: distdir + "/mavenCentral/huawei_msppush.zip") {
+                fileset(dir: distdir + "/mavenCentral/huawei_msppush") {
+
+                }
+            }
+        }
+    }
+}
+
+public void copyjartodist() {
+    def srcFile = getJarDir("$project.buildDir", "release")
+    def destRootFile =  distdir+"/third-push/huawei/"
+    def destFile = destRootFile+"libs/"
+    def jarName = thirdPushJarName+"-huawei"+"-v"+jpushsdkvname+".jar";
+    copyJarFile(srcFile, destFile, jarName);
+    copyJarFileInclude(huaweidir+"/resources/", destRootFile, "huawei-Push-guide-集成指南.md","huawei-Push-guide-集成指南.md");
+
+
+    mavenCopy()
+}
+
+private void mavenCopy() {
+    // Maven 自动发布资源
+    mavenCopyThird_ht()
+    mavenCopyThird()
+}
+
+private void mavenCopyThird_ht() {
+    def destMvnRootFile = distdir + "/mavenCentral/huawei_msppush/"
+    //复制AndroidManifest.xml到maven
+    copyFileInclude(huaweidir + "/src/main", destMvnRootFile + "main", "th-AndroidManifest.xml", "AndroidManifest.xml")
+    // 修改mvn_publish.properties文件中的mvn_aar值
+    def destMvnMvnPublishFile = destMvnRootFile + "mvn_publish.properties"
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_version', jpushsdkvname)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_artifactId', huaweiThPushArtifactId)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_jcore_version', huaweipushversion)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_jcore_artifactId', "push")
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_jcore_group', "com.huawei.hms")
+}
+
+private void mavenCopyThird() {
+    def destMvnRootFile = distdir + "/mavenCentral/huawei/"
+    def destMvnFile = destMvnRootFile + "libs/"
+
+    def srcFileAARDir = "$project.buildDir" + "/outputs/aar/"
+    def srcFileAARName = "third-push-huawei-release.aar"
+    def destFileAARDir = destMvnFile
+    def destFileAARName = thirdPushJarName + "-huawei" + "-v" + jpushsdkvname + ".aar"
+    //复制aar到maven
+    copyFileInclude(srcFileAARDir, destFileAARDir, srcFileAARName, destFileAARName)
+    //复制AndroidManifest.xml到maven
+    copyFileInclude(huaweidir + "/src/main", destMvnRootFile + "main", "AndroidManifest.xml", "AndroidManifest.xml")
+
+    // 修改mvn_publish.properties文件中的mvn_aar值和mvn_jcore_version值
+    def destMvnMvnPublishFile = destMvnRootFile + "mvn_publish.properties"
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_aar', destFileAARName)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_jcore_version', jpushsdkvname)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_jcore_artifactId', huaweiThPushArtifactId)
+}
+
+dependencies {
+    implementation project(':pushsdk')
+    api "com.huawei.hms:push:${huaweipushversion}"
+}

@@ -1,0 +1,90 @@
+apply plugin: 'com.android.library'
+
+
+android {
+    namespace 'cn.jpush.android'
+    buildFeatures.buildConfig = true
+    compileSdk  jcompileSdkVersion
+    defaultConfig {
+        minSdk  jminSdkVersion
+        targetSdkVersion  jtargetSdkVersion
+        versionCode jpushsdkvcode
+        versionName jpushsdkvname
+
+        buildConfigField("int", "VERSION_CODE", jpushsdkvcode+"")
+        buildConfigField("String", "VERSION_NAME", "\""+jpushsdkvname+"\"")
+
+        buildConfigField("String", "GIT_COMMIT_HASH", "\""+gitCommitHash+"\"")
+        buildConfigField("int", "Build_ID", Build_ID)
+        buildConfigField("int", "DEFAULT_NOTIFICATION_NUM", "5")
+        buildConfigField("boolean", "INTERNAL_USE", "true")
+        buildConfigField("String", "SDK_NAME", "\"\"")
+
+        buildConfigField("boolean", "IS_FOR_GOOGLE_PLAY_USE", "false")
+
+        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildTypes {
+        release {
+            buildConfigField("boolean", "INTERNAL_USE", "false")
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            buildConfigField("boolean", "INTERNAL_USE", "true")
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+        google_play.initWith(buildTypes.release)
+        google_play{
+            buildConfigField("boolean", "IS_FOR_GOOGLE_PLAY_USE", "true")
+        }
+
+    }
+
+}
+
+task obfuscateAction(){
+    doLast{
+//        copyJarFile("$project.buildDir" + "/intermediates/packaged-classes/release",locallibs,"jiguang-jpush-local.jar")
+//        copyJarFile("$project.buildDir" + "/intermediates/packaged-classes/google_play",locallibs,"jiguang-jpush-local-google_play.jar")
+//        copyJarFile("$project.buildDir" + "/intermediates/packaged-classes/debug",locallibs,"jiguang-jpush-local-debug.jar")
+
+    }
+}
+
+if(localdebug.equals("false")){
+    assemble.finalizedBy obfuscateAction
+    setJarTask('release')
+    setJarTask('debug')
+    setJarTask('google_play')
+}
+
+private void setJarTask(String feature) {
+//    File jarFile = new File("$project.buildDir" + "/intermediates/classes/" + feature)
+    File jarFile = new File(getClassesDir("$project.buildDir", feature))
+    String taskName = "make" + feature + "JarTask";
+    String dexName = locallibs
+    task(taskName, type: Jar) {
+        setArchiveBaseName("jiguang-jpush-local-" + feature)
+        setDestinationDirectory(new File(dexName))
+        from(jarFile.getAbsolutePath())
+        //去掉不需要打包的目录和文件
+        exclude('cn/jpush/android/BuildConfig.class/','cn/jpush/android/R.class/')
+        exclude {
+            it.name.startsWith('R$');
+        }
+    }
+    assemble.finalizedBy taskName
+
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: jcorelibs)
+    implementation project(':pushsdk')
+}

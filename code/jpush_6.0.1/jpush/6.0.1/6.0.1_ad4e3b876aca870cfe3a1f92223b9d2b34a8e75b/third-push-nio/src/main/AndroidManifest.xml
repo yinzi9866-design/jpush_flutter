@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="cn.jpush.android.thirdpush.nio">
+
+    <application>
+
+        <meta-data
+            android:name="nio_push_app_id"
+            android:value="${NIO_APPID}" />
+    </application>
+</manifest>

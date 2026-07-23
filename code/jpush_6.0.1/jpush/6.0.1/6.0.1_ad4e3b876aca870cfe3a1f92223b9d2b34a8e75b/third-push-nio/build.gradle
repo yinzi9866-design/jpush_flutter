@@ -1,0 +1,141 @@
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace 'cn.jpush.android.thirdpush.nio'
+    buildFeatures.buildConfig = true
+    compileSdk  jcompileSdkVersion
+    defaultConfig {
+        minSdk  jminSdkVersion
+        targetSdkVersion  jtargetSdkVersion
+        versionCode jversionCode
+        versionName jversionName
+        consumerProguardFiles 'proguard-rules-aar.pro','../aar_proguard_all/proguard-rules-aar-all.pro'
+        buildConfigField("String", "plugin_sdk_version_name", jpushpluginname)
+
+
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+        dy {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+tasks.getByName("assemble") {
+    it.doLast {
+        if ("false".equals(localdebug)) {
+            ant.zip(destfile: distdir + "/third-push-nio-obfuscate.zip") {
+                fileset(dir: "$project.buildDir" + "/outputs/mapping") {
+
+                }
+            }
+            copyjartodist()
+
+            ant.zip(destfile: distdir + "/mavenCentral/nio.zip") {
+                fileset(dir: distdir + "/mavenCentral/nio") {
+
+                }
+            }
+            ant.zip(destfile: distdir + "/mavenCentral/nio_msppush.zip") {
+                fileset(dir: distdir + "/mavenCentral/nio_msppush") {
+
+                }
+            }
+        }
+    }
+}
+public void copyjartodist() {
+    def srcFile = getJarDir("$project.buildDir", "release")
+    def destRootFile =  distdir+"/third-push/nio/"
+    def destFile = destRootFile+"libs/"
+    def jarName = thirdPushJarName+"-nio"+"-v"+jpushsdkvname+".jar";
+    copyJarFile(srcFile, destFile, jarName);
+    copyFile(niodir+"/libs",destFile)
+    copyFile(niodir+"/resources",destRootFile)
+
+    mavenCopy()
+}
+
+private void mavenCopy() {
+    // Maven 自动发布资源
+    mavenCopyThird_ht()
+    mavenCopyThird()
+}
+
+private void mavenCopyThird_ht() {
+    def destMvnRootFile = distdir + "/mavenCentral/nio_msppush/"
+    def destMvnFile = destMvnRootFile + "libs/"
+
+    def srcFileAARDir = niodir + "/libs/"
+    //这里通过srcFileAARDir目录，找目录下的aar文件，给srcFileAARName设置值，这个目录下只能有一个aar
+    def srcFileAARName = getAarFileName(srcFileAARDir)
+    def destFileAARDir = destMvnFile
+    def destFileAARName = thirdPushJarName + "-nio-th" + "-v" + jpushsdkvname + "-" + srcFileAARName
+    //复制aar到maven
+    copyFileInclude(srcFileAARDir, destFileAARDir, srcFileAARName, destFileAARName)
+    //复制AndroidManifest.xml到maven
+    copyFileInclude(niodir + "/src/main", destMvnRootFile + "main", "th-AndroidManifest.xml", "AndroidManifest.xml")
+    // 修改mvn_publish.properties文件中的mvn_aar值
+    def destMvnMvnPublishFile = destMvnRootFile + "mvn_publish.properties"
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_aar', destFileAARName)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_version', jpushsdkvname)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_artifactId', nioThPushArtifactId)
+}
+
+private void mavenCopyThird() {
+    def destMvnRootFile = distdir + "/mavenCentral/nio/"
+    def destMvnFile = destMvnRootFile + "libs/"
+
+    def srcFileAARDir = "$project.buildDir" + "/outputs/aar/"
+    def srcFileAARName = "third-push-nio-release.aar"
+    def destFileAARDir = destMvnFile
+    def destFileAARName = thirdPushJarName + "-nio" + "-v" + jpushsdkvname + ".aar"
+    //复制aar到maven
+    copyFileInclude(srcFileAARDir, destFileAARDir, srcFileAARName, destFileAARName)
+    //复制AndroidManifest.xml到maven
+    copyFileInclude(niodir + "/src/main", destMvnRootFile + "main", "AndroidManifest.xml", "AndroidManifest.xml")
+
+    // 修改mvn_publish.properties文件中的mvn_aar值和mvn_jcore_version值
+    def destMvnMvnPublishFile = destMvnRootFile + "mvn_publish.properties"
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_aar', destFileAARName)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_jcore_version', jpushsdkvname)
+    updatePropertiesFile(destMvnMvnPublishFile, 'mvn_jcore_artifactId', nioThPushArtifactId)
+}
+
+if(localdebug.equals("false")){
+    setDexTask("dy")
+
+}
+
+private void setDexTask(String feature) {
+    String taskName = "make" + feature + "NioTask";
+    File jarFile = new File(getJarDir("$project.buildDir", feature) + "/classes.jar")
+    String dexName = distdir+"/third-dy/assets/jpush/"+"2004-version-nio"+"-v"+jpushsdkvname+".jar";
+    task(taskName, type: Exec) {
+        Object[] line = jarToDexCommandLine(android, jarFile.getAbsolutePath(), dexName)
+        commandLine line
+    }
+    assemble.finalizedBy taskName
+
+}
+dependencies {
+
+    if ("false".equals(localdebug)) {
+        compileOnly fileTree(dir: 'libs', include: ['*.jar','*.aar'])
+        compileOnly project(':pushsdk')
+    }else{
+        api fileTree(dir: 'libs', include: ['*.jar','*.aar'])
+        implementation project(':pushsdk')
+    }
+}

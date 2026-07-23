@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "888511281753",
+    "project_id": "pushdemo-9f662",
+    "storage_bucket": "pushdemo-9f662.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:888511281753:android:d11627df719c189c778f48",
+        "android_client_info": {
+          "package_name": "com.enterprise.jpushdemo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "888511281753-57pptev1ava84elue643q8hptkvr78s0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.enterprise.jpushdemo",
+            "certificate_hash": "ad9a4bbee3b30eb247c395f7492ca0b168b170ae"
+          }
+        },
+        {
+          "client_id": "888511281753-7dbojbh6ot8ch5o8idh45325qotjokk5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBoG4vNo6bctOGaHqlK5FZxhcdD5ZRY_ZY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "888511281753-7dbojbh6ot8ch5o8idh45325qotjokk5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,89 @@
+pluginManagement {
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+        maven {
+            allowInsecureProtocol true
+            url 'https://maven.aliyun.com/nexus/content/repositories/jcenter'
+        }
+        maven {
+            allowInsecureProtocol true
+            url 'https://developer.huawei.com/repo/'
+        }
+        maven { url 'https://developer.hihonor.com/repo' }
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        maven {
+            allowInsecureProtocol true
+            url 'https://maven.aliyun.com/nexus/content/repositories/jcenter'
+        }
+        maven {
+            allowInsecureProtocol true
+            url 'https://developer.huawei.com/repo/'
+        }
+        maven { url 'https://developer.hihonor.com/repo' }
+    }
+}
+
+def initConfig() {
+    if (isInJeknins()) {
+        gradle.ext.buildId = System.getenv().BUILD_NUMBER?.toInteger();
+        gradle.ext.isJeknins = true
+    } else {
+        gradle.ext.buildId = 1;
+        gradle.ext.isJeknins = false
+    }
+    gradle.ext.api = 'android-19';
+}
+
+static boolean isInJeknins() {
+    Map<String, String> map = System.getenv()
+
+    if (map == null) {
+        return false
+    }
+    String str = map.get("Path")
+    if (str != null) {
+        //it's windows
+        return false;
+    } else {
+        str = ""
+        Iterator it = map.iterator();
+        while (it.hasNext()) {
+            str += it.next();
+        }
+        return str.contains("jenkins")
+    }
+}
+
+initConfig()
+
+include ':pushsdk'
+include ':third-push-nio'
+include ':third-push-xiaomi'
+include ':third-push-vivo'
+include ':third-push-oppo'
+include ':third-push-meizu'
+include ':third-push-huawei'
+include ':third-push-honor'
+include ':third-push-fcm'
+include ':pushsdk-local'
+include ':third_basic'
+include ':third_push_dy'
+include ':push-support'
+include ':jscenarios'
+include ':jpush-package'
+include ':jpush_dy_package'
+include ':app'

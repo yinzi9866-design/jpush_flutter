@@ -1,0 +1,48 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'cn.jiguang.base.third'
+    buildFeatures.buildConfig = true
+    compileSdk  jcompileSdkVersion
+    defaultConfig {
+        minSdk  jminSdkVersion
+        targetSdkVersion  jtargetSdkVersion
+        versionCode jversionCode
+        versionName jversionName
+
+        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+}
+
+if(localdebug.equals("false")){
+    setDexTask("debug")
+
+}
+private void setDexTask(String feature) {
+    String taskName = "make" + feature + "BasicTask";
+    File jarFile = new File(getJarDir("$project.buildDir", feature) + "/classes.jar")
+    String dexName = distdir+"/third-dy/assets/jpush/"+"2000-version-basic"+"-v"+jpushsdkvname+".jar";
+    task(taskName, type: Exec) {
+        Object[] line = jarToDexCommandLine(android, jarFile.getAbsolutePath(), dexName)
+        commandLine line
+    }
+    assemble.finalizedBy taskName
+}
+
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+}

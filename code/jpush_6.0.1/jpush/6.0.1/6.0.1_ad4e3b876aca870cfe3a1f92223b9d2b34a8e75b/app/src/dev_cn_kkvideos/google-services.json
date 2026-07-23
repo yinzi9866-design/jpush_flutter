@@ -1,0 +1,42 @@
+{
+  "project_info": {
+    "project_number": "762353795263",
+    "firebase_url": "https://jpush-94b12.firebaseio.com",
+    "project_id": "jpush-94b12",
+    "storage_bucket": "jpush-94b12.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:762353795263:android:1435c99a916ca8be",
+        "android_client_info": {
+          "package_name": "com.enterprise.jpushdemo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "762353795263-p47ri0piq35hvf9mbn11dvaqm3vi2fe6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD0-i_kX7kvmCCgr59aGQgaW6nY7yZbWr8"
+        }
+      ],
+      "services": {
+        "analytics_service": {
+          "status": 1
+        },
+        "appinvite_service": {
+          "status": 1,
+          "other_platform_oauth_client": []
+        },
+        "ads_service": {
+          "status": 2
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
