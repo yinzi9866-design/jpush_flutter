@@ -27,6 +27,7 @@ import io.flutter.plugin.common.MethodChannel.Result;
 public class JPushEventReceiver extends JPushMessageReceiver {
     @Override
     public void onNotifyMessageArrived(Context context, NotificationMessage notificationMessage) {
+        JPushHelper.getInstance().setContext(context);
         JPushHelper.getInstance().getHandler().post(new Runnable() {
             @Override
             public void run() {
@@ -37,6 +38,7 @@ public class JPushEventReceiver extends JPushMessageReceiver {
 
     @Override
     public void onNotifyMessageOpened(Context context, NotificationMessage notificationMessage) {
+        JPushHelper.getInstance().setContext(context);
         JPushHelper.getInstance().getHandler().post(new Runnable() {
             @Override
             public void run() {
@@ -47,6 +49,7 @@ public class JPushEventReceiver extends JPushMessageReceiver {
 
     @Override
     public void onMessage(Context context, CustomMessage customMessage) {
+        JPushHelper.getInstance().setContext(context);
         JPushHelper.getInstance().getHandler().post(new Runnable() {
             @Override
             public void run() {
@@ -57,6 +60,7 @@ public class JPushEventReceiver extends JPushMessageReceiver {
 
     @Override
     public void onRegister(Context context, String s) {
+        JPushHelper.getInstance().setContext(context);
         JPushHelper.getInstance().getHandler().post(new Runnable() {
             @Override
             public void run() {

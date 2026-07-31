@@ -32,7 +32,7 @@ import io.flutter.plugin.common.MethodChannel.Result;
 
 public class JPushHelper {
     private static String TAG = "| JPUSH | Flutter | Android | ";
-//    private List<Map<String, Object>> openNotificationCache = new ArrayList<>();
+    //    private List<Map<String, Object>> openNotificationCache = new ArrayList<>();
 //    private List<Map<String, Object>> openMessageCache = new ArrayList<>();
     private List<CachedMessage> calBackMessageCache = new ArrayList<>();
     private boolean dartIsReady = false;
@@ -61,7 +61,7 @@ public class JPushHelper {
     public MethodChannel getChannel() {
         return channel;
     }
-    
+
     public String getCurrentBindingId() {
         return currentBindingId;
     }
@@ -165,9 +165,9 @@ public class JPushHelper {
             if (mContext == null || mContext.get() == null) {
                 return;
             }
-         rid = JPushInterface.getRegistrationID(mContext.get());
+            rid = JPushInterface.getRegistrationID(mContext.get());
         }
-        
+
         List<Object> tempList = new ArrayList<Object>();
         boolean ridAvailable = rid != null && !rid.isEmpty();
         if (ridAvailable && dartIsReady) {
@@ -207,12 +207,16 @@ public class JPushHelper {
 //        }
 //        Log.d(TAG, "instance.dartIsReady =" + dartIsReady);
 //        if (dartIsReady) {
-            invokeMethod("onReceiveMessage", msg);
+        invokeMethod("onReceiveMessage", msg);
 //            openMessageCache.remove(msg);
 //        }
     }
 
     private void openApp() {
+        if (mContext == null) {
+            Log.d(TAG, "openApp: mContext is null");
+            return;
+        }
         Context context = mContext.get();
         if (context == null) {
             return;
@@ -243,7 +247,7 @@ public class JPushHelper {
 //        }
 //        Log.d(TAG, "instance.dartIsReady =" + dartIsReady);
 //        if (dartIsReady) {
-            invokeMethod("onOpenNotification", notification);
+        invokeMethod("onOpenNotification", notification);
 //            openNotificationCache.remove(notification);
 //        }
     }
@@ -265,7 +269,7 @@ public class JPushHelper {
 
     public void onCommandResult(CmdMessage cmdMessage) {
         Log.d(TAG, "[onCommandResult] message:" + cmdMessage);
-        
+
         // 处理 getPushStatus 的回调 (cmd == 2003)
         if (cmdMessage != null && cmdMessage.cmd == 2003) {
             Result result = getGetPushStatusResult();
@@ -274,7 +278,7 @@ public class JPushHelper {
                 // errorCode: 0 表示未停止，1 表示已停止，其他表示错误
                 int code = 0;
                 boolean isStopped = false;
-                
+
                 if (cmdMessage.errorCode == 0) {
                     // 未停止
                     code = 0;
@@ -288,11 +292,11 @@ public class JPushHelper {
                     code = cmdMessage.errorCode;
                     isStopped = false;
                 }
-                
+
                 Map<String, Object> resultMap = new HashMap<>();
                 resultMap.put("code", code);
                 resultMap.put("isStopped", isStopped);
-                
+
                 getHandler().post(new Runnable() {
                     @Override
                     public void run() {
@@ -303,7 +307,7 @@ public class JPushHelper {
                 return;
             }
         }
-        
+
 //        if (channel == null) {
 //            Log.d(TAG, "the channel is null");
 //            return;
